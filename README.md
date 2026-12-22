@@ -1,0 +1,53 @@
+# CodeTime
+
+A local coding timer for macOS. Start a session from your desktop, label the work, and see how much time each project took. The timer adds up sessions throughout the day and rolls over at local midnight.
+
+**macOS 15+ · Apple Silicon & Intel · English · Español · Русский**
+
+<p align="center">
+  <img src="docs/screenshots/medium.png" width="370" alt="Medium widget with today's timer and 31 days of activity">
+  <img src="docs/screenshots/large.png" width="315" alt="Large widget with a daily goal, weekly chart and project totals">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/extra-large.png" width="700" alt="Extra-large CodeTime widget with 30 days of activity and today’s latest sessions">
+</p>
+
+## Get CodeTime
+
+| Platform | Availability | Build guide |
+| --- | --- | --- |
+| macOS | Universal app and DMG build script. Look for published DMGs in the repository’s Releases section. | [Build with Xcode](docs/BUILD_MACOS.md) |
+| Linux x86_64 | Planned | [Linux status](docs/BUILD_LINUX.md) |
+| Windows x64 | Planned | [Windows status](docs/BUILD_WINDOWS.md) |
+
+### Install on a Mac
+
+1. Open a trusted CodeTime DMG and drag CodeTime to Applications. Eject the disk image.
+2. Open CodeTime. Right-click the desktop, choose **Edit Widgets**, search for CodeTime and add a medium, large or extra-large widget.
+3. Press **Start** to begin tracking. In **Settings → Timer** choose whether to pick a project each time, reuse the last project or start without a project.
+
+Local builds use an ad hoc signature and are not notarized. macOS may block a downloaded copy. See [Apple’s guidance](https://support.apple.com/en-us/102445) or build it locally from reviewed source.
+
+## Working with sessions
+
+- **Timing.** Start and stop in the main window, menu bar, desktop panel or widget. Closing the window keeps the timer running. Quitting with ⌘Q ends the session.
+- **Automation.** Opt into starting the timer at login, after wake or on unlock and choose its default project. Automatic starts skip the interactive picker. Idle detection can subtract inactive time and pause the timer.
+- **Projects.** Add a title, notes and color tags to a completed session. The starred tag owns its time in the project chart. A tag filter also finds sessions with that secondary tag.
+- **Batch editing.** Right-click a session or use ⌘-click, Shift-click and ⌘A. Edit tags, project, title or notes across selected sessions. The summary supports selection across dates. Edits and deletions affect entire sessions even when a report shows a partial day. ⌘Z restores a deletion group before you quit or restore a backup.
+- **Reports.** Check totals and averages per active day, switch between days and projects, and click a colored bar to open the corresponding project.
+- **Calendar.** Choose Month, 3 mo or Year. The three-month view shows the displayed month and its two predecessors. Use the arrows to move one month at a time. In either overview, click a day to see its sessions or a month heading to open its daily chart. The chart follows month navigation until you change the chart period, close the month focus, or return to an overview.
+- **Layout.** Drag the vertical divider to resize the sidebar and the horizontal divider above the calendar to resize the chart. Double-click either to reset it. As the year view narrows, it shows three numbered months before switching to a compact year of dots. Selecting 3 mo directly keeps that view while resizing.
+- **Goals.** Enable a daily target in Settings, then click the progress bar on the dashboard to edit it. The large widget shows progress and the weekly chart. Enable project names in Settings to see the three leading projects. The extra-large widget adds 7- and 30-day totals, a 30-day average per active day, a daily chart and the start and end times of up to three recent sessions today. macOS schedules widget updates.
+
+## Data and privacy
+
+No account is required. CodeTime stores history in a local SQLite database. Titles and notes stay out of the system widget snapshot. Sharing project names with the widget is optional. The manual update check contacts GitHub for public release metadata.
+
+To move history, stop the timer, choose **Settings → Save history for transfer** and restore that file on the destination Mac. Restoring replaces the destination history after making a safety copy. See [data format and recovery](docs/DATA.md). CSV and JSON exports are for analysis.
+
+## Feedback
+
+Send a [Telegram message](https://t.me/buildtestdeploy) or open an issue when this repository is published. Please keep session history and backups private.
+
+Developed by [Aider Dremzhy](https://github.com/adremzhy) · [Changelog](CHANGELOG.md)

@@ -1,0 +1,44 @@
+CodeTime 1.5   /   macOS 15+   /   Apple Silicon + Intel
+
+УСТАНОВКА
+
+1. Перетащи CodeTime в папку Applications («Программы») в этом окне.
+2. Извлеки образ CodeTime в Finder. Открой CodeTime из «Программ».
+3. На рабочем столе нажми правой кнопкой мыши и выбери
+   «Изменить виджеты» → CodeTime → «+».
+
+В меню CodeTime → Настройки (⌘,) можно изменить язык и оформление.
+При первом запуске включён автозапуск. Его можно выключить в настройках.
+Закрытие окна оставляет таймер в строке меню. Выход через ⌘Q завершает сессию.
+История и резервные копии хранятся локально на твоём Mac.
+
+У этой сборки локальная подпись. Она не заверена Apple.
+Если macOS не может проверить разработчика, сверь источник файла.
+Если ты доверяешь этой копии, следуй инструкции Apple для отдельного приложения.
+https://support.apple.com/ru-ru/102445
+
+
+INSTALLATION
+
+1. Drag CodeTime to the Applications folder in this window.
+2. Eject the CodeTime disk image in Finder. Open CodeTime from Applications.
+3. Right-click the desktop and choose Edit Widgets → CodeTime → +.
+
+Choose English, Español or Русский in Settings (⌘,) → Language.
+Open at login is enabled by default. You can turn it off in Settings.
+Closing the window keeps the timer in the menu bar. Quitting with ⌘Q ends the session.
+Your history and backups are stored locally on your Mac.
+
+This build is locally signed and has not been notarized by Apple.
+If macOS cannot verify the developer, confirm the origin of the file.
+If you trust this copy, see Apple's instructions for opening an individual app.
+https://support.apple.com/en-us/102445
+
+INSTALACIÓN
+
+1. Arrastra CodeTime a Applications y expulsa la imagen de disco.
+2. Abre CodeTime en Aplicaciones. En Ajustes (⌘,) puedes cambiar el idioma.
+3. Haz clic derecho en el escritorio y elige Editar widgets → CodeTime.
+El inicio automático del temporizador es opcional. ⌘Q termina la sesión.
+Esta versión usa una firma local y no está notarizada por Apple.
+https://support.apple.com/es-es/102445
