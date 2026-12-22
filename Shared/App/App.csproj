@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>CodeTime.App</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/Core.csproj"/>
+    <PackageReference Include="Avalonia.Desktop" Version="$(Avalonia)"/>
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="$(Avalonia)"/>
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="$(Avalonia)"/>
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Icon.png"/>
+  </ItemGroup>
+</Project>

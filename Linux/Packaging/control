@@ -1,0 +1,14 @@
+Package: codetime
+Version: @VERSION@
+Section: utils
+Priority: optional
+Architecture: amd64
+Installed-Size: @SIZE@
+Depends: libc6 (>= 2.27), libgcc-s1, libstdc++6, libfontconfig1, libx11-6, libxext6, libxcb1, libxrandr2, libxi6, libxcursor1, libice6, libsm6
+Recommends: libssl3t64 | libssl3 | libssl1.1, libgl1, libegl1, ca-certificates
+Maintainer: Aider Dremzhy <adremzhy@users.noreply.github.com>
+Homepage: https://github.com/adremzhy/CodeTime
+Description: coding timer with a calendar and a summary
+ One button starts and stops the timer. The app keeps sessions, tags and notes,
+ shows the last days, months and the year, and pauses when you walk away.
+ The history stays on this computer.

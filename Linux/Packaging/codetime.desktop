@@ -1,0 +1,22 @@
+[Desktop Entry]
+Type=Application
+Name=CodeTime
+GenericName=Coding timer
+GenericName[ru]=Таймер программирования
+GenericName[es]=Temporizador de programación
+Comment=Time your coding and see it by day
+Comment[ru]=Учёт времени за кодом по дням
+Comment[es]=Mide tu tiempo de programación por días
+Exec=codetime
+Icon=codetime
+Terminal=false
+Categories=Utility;Development;
+Keywords=timer;time;coding;tracker;
+StartupWMClass=codetime
+Actions=toggle;
+
+[Desktop Action toggle]
+Name=Start or stop the timer
+Name[ru]=Запустить или остановить таймер
+Name[es]=Iniciar o parar el temporizador
+Exec=codetime --toggle

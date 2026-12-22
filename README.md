@@ -1,8 +1,8 @@
 # CodeTime
 
-A local coding timer for macOS. Start a session from your desktop, label the work, and see how much time each project took. The timer adds up sessions throughout the day and rolls over at local midnight.
+A local coding timer for macOS and Linux. Start a session from your desktop, label the work, and see how much time each project took. The timer adds up sessions throughout the day and rolls over at local midnight.
 
-**macOS 15+ · Apple Silicon & Intel · English · Español · Русский**
+**macOS 15+ · Apple Silicon & Intel · Linux x86_64 · English · Español · Русский**
 
 <p align="center">
   <img src="docs/screenshots/medium.png" width="370" alt="Medium widget with today's timer and 31 days of activity">
@@ -18,7 +18,7 @@ A local coding timer for macOS. Start a session from your desktop, label the wor
 | Platform | Availability | Build guide |
 | --- | --- | --- |
 | macOS | Universal app and DMG build script. Look for published DMGs in the repository’s Releases section. | [Build with Xcode](docs/BUILD_MACOS.md) |
-| Linux x86_64 | Planned | [Linux status](docs/BUILD_LINUX.md) |
+| Linux x86_64 | AppImage and .deb build script. [Install and use](Linux/README.md) | [Build with Docker](Linux/BUILD.md) |
 | Windows x64 | Planned | [Windows status](docs/BUILD_WINDOWS.md) |
 
 ### Install on a Mac

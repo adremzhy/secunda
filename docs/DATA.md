@@ -1,6 +1,6 @@
 # History and transfer
 
-The working database is `~/Library/Application Support/CodeTime/CodeTime.sqlite`. Settings live separately in UserDefaults. The default backup directory is `~/CodeTime Backups`. Every Mac uses its own subfolder there, named after the computer with a short hardware hash. Copies made before version 1.6 stay in the parent folder. Local snapshots on the same drive cannot protect against drive failure.
+The working database is `~/Library/Application Support/CodeTime/CodeTime.sqlite`. Settings live separately in UserDefaults. On Linux the files are `~/.local/share/CodeTime/CodeTime.sqlite` and `~/.config/CodeTime/settings.json`. The default backup directory is `~/CodeTime Backups`. Every Mac uses its own subfolder there, named after the computer with a short hardware hash. Copies made before version 1.6 stay in the parent folder. Local snapshots on the same drive cannot protect against drive failure.
 
 ## Move or restore
 
@@ -20,4 +20,4 @@ The schema and validation logic are in [Store.swift](../macOS/Core/Store.swift).
 | tags | id (UUID text), name, rgb (integer 0xRRGGBB) |
 | session_tags | session_id, tag_id, position (zero-based and contiguous). Position 0 is the primary project. |
 
-CodeTime refuses to open files with a newer schema version. Session intervals cannot overlap. Timestamps represent instants, and reports split time according to local calendar days. Backup and transfer files include unused tags. CSV and JSON exports do not replace a database backup. Only the macOS implementation is currently available.
+CodeTime refuses to open files with a newer schema version. Session intervals cannot overlap. Timestamps represent instants, and reports split time according to local calendar days. Backup and transfer files include unused tags. CSV and JSON exports do not replace a database backup. The Linux app uses the same format through [Store.cs](../Shared/Core/Store.cs), so files move freely between them.

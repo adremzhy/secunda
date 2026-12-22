@@ -1,0 +1,921 @@
+{
+ "31 день": {
+  "en": "31 days",
+  "es": "31 días"
+ },
+ "Автоматические копии": {
+  "en": "Automatic backups",
+  "es": "Copias automáticas"
+ },
+ "Автопауза": {
+  "en": "Auto-paused",
+  "es": "Pausa automática"
+ },
+ "База недоступна": {
+  "en": "Database unavailable",
+  "es": "Base de datos no disponible"
+ },
+ "База недоступна. Восстанови её из копии в настройках.": {
+  "en": "Database unavailable. Restore a backup in Settings.",
+  "es": "La base de datos no está disponible. Restáurala en Ajustes."
+ },
+ "База недоступна. Открой настройки для восстановления.": {
+  "en": "Database unavailable. Open Settings to restore a backup.",
+  "es": "La base de datos no está disponible. Abre Ajustes para restaurarla."
+ },
+ "В копии есть будущие даты.": {
+  "en": "The backup contains dates in the future.",
+  "es": "La copia contiene fechas futuras."
+ },
+ "Восстановить": {
+  "en": "Restore",
+  "es": "Restaurar"
+ },
+ "Восстановить…": {
+  "en": "Restore…",
+  "es": "Restaurar…"
+ },
+ "Выбери другое место для копии.": {
+  "en": "Choose a different backup location.",
+  "es": "Elige otra ubicación para la copia."
+ },
+ "Выбери резервную копию.": {
+  "en": "Select a backup.",
+  "es": "Elige una copia de seguridad."
+ },
+ "Выбрать папку…": {
+  "en": "Choose folder…",
+  "es": "Elegir carpeta…"
+ },
+ "Вычитать простой и ставить на паузу": {
+  "en": "Pause and subtract idle time",
+  "es": "Descontar la inactividad y pausar"
+ },
+ "Готово": {
+  "en": "Done",
+  "es": "Listo"
+ },
+ "Данные и резервные копии": {
+  "en": "Data and backups",
+  "es": "Datos y copias de seguridad"
+ },
+ "Добавить сессию": {
+  "en": "Add session",
+  "es": "Añadir sesión"
+ },
+ "Дополнительная панель на рабочем столе": {
+  "en": "Extra desktop panel",
+  "es": "Panel adicional en el escritorio"
+ },
+ "Завершить CodeTime": {
+  "en": "Quit CodeTime",
+  "es": "Salir de CodeTime"
+ },
+ "Закрыть окно": {
+  "en": "Close Window",
+  "es": "Cerrar ventana"
+ },
+ "Закрыть": {
+  "en": "Close",
+  "es": "Cerrar"
+ },
+ "Заменить текущую историю?": {
+  "en": "Replace the current history?",
+  "es": "¿Reemplazar el historial actual?"
+ },
+ "Защита от забытого таймера": {
+  "en": "Auto-pause",
+  "es": "Protección por inactividad"
+ },
+ "Идёт": {
+  "en": "Running",
+  "es": "En curso"
+ },
+ "Изменить сессию": {
+  "en": "Edit session",
+  "es": "Editar sesión"
+ },
+ "Исправить": {
+  "en": "Edit",
+  "es": "Corregir"
+ },
+ "Как в системе": {
+  "en": "System",
+  "es": "Sistema"
+ },
+ "Конец должен быть позже начала и не в будущем.": {
+  "en": "The end must be after the start and cannot be in the future.",
+  "es": "El fin debe ser posterior al inicio y no puede estar en el futuro."
+ },
+ "Конец": {
+  "en": "End",
+  "es": "Fin"
+ },
+ "Копий пока нет": {
+  "en": "No backups yet",
+  "es": "Aún no hay copias"
+ },
+ "Копия повреждена": {
+  "en": "The backup is damaged.",
+  "es": "Copia dañada"
+ },
+ "На паузе": {
+  "en": "Paused",
+  "es": "En pausa"
+ },
+ "Нажми «Старт», чтобы начать.": {
+  "en": "Press Start to begin.",
+  "es": "Pulsa «Iniciar» para empezar."
+ },
+ "Настройки": {
+  "en": "Settings",
+  "es": "Ajustes"
+ },
+ "Настройки…": {
+  "en": "Settings…",
+  "es": "Ajustes…"
+ },
+ "Начало": {
+  "en": "Start",
+  "es": "Inicio"
+ },
+ "Не удалось открыть базу": {
+  "en": "Could not open database",
+  "es": "No se pudo abrir la base de datos"
+ },
+ "Неверная запись": {
+  "en": "Invalid record",
+  "es": "Registro no válido"
+ },
+ "Нет сессий за этот день": {
+  "en": "No sessions on this day",
+  "es": "No hay sesiones este día"
+ },
+ "Основные": {
+  "en": "General",
+  "es": "General"
+ },
+ "Открыть CodeTime": {
+  "en": "Open CodeTime",
+  "es": "Abrir CodeTime"
+ },
+ "Открыть папку": {
+  "en": "Open folder",
+  "es": "Abrir carpeta"
+ },
+ "Отмена": {
+  "en": "Cancel",
+  "es": "Cancelar"
+ },
+ "Оформление": {
+  "en": "Appearance",
+  "es": "Apariencia"
+ },
+ "Ошибка копирования": {
+  "en": "Backup failed",
+  "es": "Error de copia"
+ },
+ "Пауза": {
+  "en": "Paused",
+  "es": "Pausa"
+ },
+ "Повреждённая или пересекающаяся сессия": {
+  "en": "Corrupt or overlapping session",
+  "es": "Sesión dañada o superpuesta"
+ },
+ "Показать базу": {
+  "en": "Show database",
+  "es": "Mostrar base de datos"
+ },
+ "Показывать серию дней": {
+  "en": "Show daily streak",
+  "es": "Mostrar racha"
+ },
+ "Последние 7 дней": {
+  "en": "Last 7 days",
+  "es": "Últimos 7 días"
+ },
+ "Предыдущий месяц": {
+  "en": "Previous month",
+  "es": "Mes anterior"
+ },
+ "Принять": {
+  "en": "Accept",
+  "es": "Aceptar"
+ },
+ "Проверь время сессии": {
+  "en": "Check the session times",
+  "es": "Comprueba las horas de la sesión"
+ },
+ "Оливковое": {
+  "en": "Olive",
+  "es": "Oliva"
+ },
+ "Светлое": {
+  "en": "Light",
+  "es": "Claro"
+ },
+ "Сегодня": {
+  "en": "Today",
+  "es": "Hoy"
+ },
+ "Сессии": {
+  "en": "Sessions",
+  "es": "Sesiones"
+ },
+ "Сессия": {
+  "en": "Session",
+  "es": "Sesión"
+ },
+ "Следующий месяц": {
+  "en": "Next month",
+  "es": "Mes siguiente"
+ },
+ "Сначала останови таймер": {
+  "en": "Stop the timer first",
+  "es": "Detén primero el temporizador"
+ },
+ "Сначала останови таймер.": {
+  "en": "Stop the timer first.",
+  "es": "Detén primero el temporizador."
+ },
+ "Создать копию": {
+  "en": "Back up now",
+  "es": "Crear copia"
+ },
+ "Сохранено": {
+  "en": "Saved",
+  "es": "Guardado"
+ },
+ "Сохранить": {
+  "en": "Save",
+  "es": "Guardar"
+ },
+ "Сохраняю…": {
+  "en": "Saving…",
+  "es": "Guardando…"
+ },
+ "Старт": {
+  "en": "Start",
+  "es": "Iniciar"
+ },
+ "Стоп": {
+  "en": "Stop",
+  "es": "Parar"
+ },
+ "Таймер запущен": {
+  "en": "Timer running",
+  "es": "En curso"
+ },
+ "Тёмное": {
+  "en": "Dark",
+  "es": "Oscuro"
+ },
+ "Удалить сессию?": {
+  "en": "Delete this session?",
+  "es": "¿Eliminar sesión?"
+ },
+ "Удалить": {
+  "en": "Delete",
+  "es": "Eliminar"
+ },
+ "Экспорт CSV": {
+  "en": "Export CSV",
+  "es": "Exportar CSV"
+ },
+ "Экспорт JSON": {
+  "en": "Export JSON",
+  "es": "Exportar JSON"
+ },
+ "Это время уже занято другой сессией.": {
+  "en": "This session overlaps another session.",
+  "es": "Este horario se superpone con otra sesión."
+ },
+ "Язык": {
+  "en": "Language",
+  "es": "Idioma"
+ },
+ "сейчас": {
+  "en": "now",
+  "es": "ahora"
+ },
+ "Заметки": {
+  "en": "Notes",
+  "es": "Notas"
+ },
+ "Название": {
+  "en": "Title",
+  "es": "Título"
+ },
+ "Последние 30 дней": {
+  "en": "Last 30 days",
+  "es": "Últimos 30 días"
+ },
+ "Последние 6 месяцев": {
+  "en": "Last 6 months",
+  "es": "Últimos 6 meses"
+ },
+ "Последние 12 месяцев": {
+  "en": "Last 12 months",
+  "es": "Últimos 12 meses"
+ },
+ "7Д": {
+  "en": "7D",
+  "es": "7D"
+ },
+ "1М": {
+  "en": "1M",
+  "es": "1M"
+ },
+ "6М": {
+  "en": "6M",
+  "es": "6M"
+ },
+ "1Г": {
+  "en": "1Y",
+  "es": "1A"
+ },
+ "Месяц": {
+  "en": "Month",
+  "es": "Mes"
+ },
+ "Год": {
+  "en": "Year",
+  "es": "Año"
+ },
+ "Следующий год": {
+  "en": "Next year",
+  "es": "Año siguiente"
+ },
+ "Предыдущий год": {
+  "en": "Previous year",
+  "es": "Año anterior"
+ },
+ "Период": {
+  "en": "Period",
+  "es": "Periodo"
+ },
+ "Календарь": {
+  "en": "Calendar",
+  "es": "Calendario"
+ },
+ "Повреждённый тег": {
+  "en": "Invalid tag data",
+  "es": "Etiqueta dañada"
+ },
+ "Такой тег уже есть": {
+  "en": "This tag already exists",
+  "es": "Ya existe esta etiqueta"
+ },
+ "Тег": {
+  "en": "Tag",
+  "es": "Etiqueta"
+ },
+ "Теги": {
+  "en": "Tags",
+  "es": "Etiquetas"
+ },
+ "Новый тег": {
+  "en": "New tag",
+  "es": "Nueva etiqueta"
+ },
+ "Изменить тег": {
+  "en": "Edit tag",
+  "es": "Editar etiqueta"
+ },
+ "Основной проект": {
+  "en": "Primary project",
+  "es": "Proyecto principal"
+ },
+ "Сделать основным": {
+  "en": "Set as primary",
+  "es": "Hacer principal"
+ },
+ "Убрать тег": {
+  "en": "Remove tag",
+  "es": "Quitar etiqueta"
+ },
+ "Добавить тег": {
+  "en": "Add tag",
+  "es": "Añadir etiqueta"
+ },
+ "Изменить тег во всех сессиях": {
+  "en": "Edit tag across all sessions",
+  "es": "Editar etiqueta en todas las sesiones"
+ },
+ "Свой цвет": {
+  "en": "Custom color",
+  "es": "Color personalizado"
+ },
+ "Название тега": {
+  "en": "Tag name",
+  "es": "Nombre de etiqueta"
+ },
+ "Создать": {
+  "en": "Create",
+  "es": "Crear"
+ },
+ "Применить": {
+  "en": "Apply",
+  "es": "Aplicar"
+ },
+ "Сводка": {
+  "en": "Summary",
+  "es": "Resumen"
+ },
+ "Всего времени": {
+  "en": "Total time",
+  "es": "Tiempo total"
+ },
+ "Дней занятий": {
+  "en": "Active days",
+  "es": "Días activos"
+ },
+ "В среднем за день": {
+  "en": "Daily average",
+  "es": "Media diaria"
+ },
+ "Только дни занятий": {
+  "en": "Active days only",
+  "es": "Solo días activos"
+ },
+ "График": {
+  "en": "Chart",
+  "es": "Gráfico"
+ },
+ "По проектам": {
+  "en": "By project",
+  "es": "Por proyecto"
+ },
+ "По основному тегу": {
+  "en": "Grouped by primary tag",
+  "es": "Por etiqueta principal"
+ },
+ "Нет сессий за этот период": {
+  "en": "No sessions in this period",
+  "es": "No hay sesiones en este periodo"
+ },
+ "Все теги": {
+  "en": "All tags",
+  "es": "Todas las etiquetas"
+ },
+ "Все проекты": {
+  "en": "All projects",
+  "es": "Todos los proyectos"
+ },
+ "Проекты": {
+  "en": "Projects",
+  "es": "Proyectos"
+ },
+ "Проект": {
+  "en": "Project",
+  "es": "Proyecto"
+ },
+ "Без тега": {
+  "en": "Untagged",
+  "es": "Sin etiqueta"
+ },
+ "С": {
+  "en": "From",
+  "es": "Desde"
+ },
+ "По": {
+  "en": "To",
+  "es": "Hasta"
+ },
+ "За всё время": {
+  "en": "All time",
+  "es": "Todo el historial"
+ },
+ "Выбрать даты…": {
+  "en": "Custom dates…",
+  "es": "Elegir fechas…"
+ },
+ "Не менять": {
+  "en": "Keep unchanged",
+  "es": "No cambiar"
+ },
+ "Заменить": {
+  "en": "Replace",
+  "es": "Reemplazar"
+ },
+ "Дополнить": {
+  "en": "Append",
+  "es": "Añadir al final"
+ },
+ "Очистить": {
+  "en": "Clear",
+  "es": "Borrar"
+ },
+ "Добавить": {
+  "en": "Add",
+  "es": "Añadir"
+ },
+ "Убрать": {
+  "en": "Remove",
+  "es": "Quitar"
+ },
+ "Заменить все": {
+  "en": "Replace all",
+  "es": "Reemplazar todas"
+ },
+ "Назначить проект": {
+  "en": "Assign project",
+  "es": "Asignar proyecto"
+ },
+ "Снять выделение": {
+  "en": "Deselect",
+  "es": "Deseleccionar"
+ },
+ "Изменить выбранные": {
+  "en": "Edit selected",
+  "es": "Editar selección"
+ },
+ "Удалить выбранные": {
+  "en": "Delete selected",
+  "es": "Eliminar selección"
+ },
+ "Выбрано": {
+  "en": "Selected",
+  "es": "Selección"
+ },
+ "Изменить": {
+  "en": "Edit",
+  "es": "Editar"
+ },
+ "Удалить выбранные сессии?": {
+  "en": "Delete selected sessions?",
+  "es": "¿Eliminar las sesiones seleccionadas?"
+ },
+ "Удаляется вся сессия, включая время за пределами выбранного периода. Отмена — Ctrl+Z.": {
+  "ru": "Удаляется вся сессия, включая время за пределами выбранного периода. Отмена — Ctrl+Z.",
+  "en": "Entire sessions will be deleted, including time outside this period. Undo with Ctrl+Z.",
+  "es": "Se eliminarán las sesiones completas, incluido el tiempo fuera del periodo. Deshaz la acción con Ctrl+Z."
+ },
+ "Изменить сессии": {
+  "en": "Edit sessions",
+  "es": "Editar sesiones"
+ },
+ "Убрать основной": {
+  "en": "Remove primary",
+  "es": "Quitar principal"
+ },
+ "Первый оставшийся тег становится основным. Выбранный проект имеет приоритет.": {
+  "en": "The first remaining tag becomes primary. An explicit project takes priority.",
+  "es": "La primera etiqueta restante pasa a ser la principal. El proyecto elegido tiene prioridad."
+ },
+ "Время сессий сохранится": {
+  "en": "Session times will stay the same",
+  "es": "Se conservarán los horarios"
+ },
+ "Начать сессию": {
+  "en": "Start session",
+  "es": "Iniciar sesión de trabajo"
+ },
+ "Найти проект": {
+  "en": "Find a project",
+  "es": "Buscar proyecto"
+ },
+ "Новый проект": {
+  "en": "New project",
+  "es": "Nuevo proyecto"
+ },
+ "Без проекта": {
+  "en": "No project",
+  "es": "Sin proyecto"
+ },
+ "Последний": {
+  "en": "Last used",
+  "es": "Último"
+ },
+ "Отменить": {
+  "en": "Undo",
+  "es": "Deshacer"
+ },
+ "Таймер": {
+  "en": "Timer",
+  "es": "Temporizador"
+ },
+ "При старте": {
+  "en": "On start",
+  "es": "Al empezar"
+ },
+ "Спрашивать каждый раз": {
+  "en": "Ask every time",
+  "es": "Preguntar siempre"
+ },
+ "Последний проект": {
+  "en": "Last project",
+  "es": "Último proyecto"
+ },
+ "Цель на день": {
+  "en": "Daily goal",
+  "es": "Meta diaria"
+ },
+ "Автоматический запуск таймера": {
+  "en": "Start timer automatically",
+  "es": "Iniciar el temporizador automáticamente"
+ },
+ "После пробуждения": {
+  "en": "On wake",
+  "es": "Al salir del reposo"
+ },
+ "После разблокировки": {
+  "en": "On unlock",
+  "es": "Al desbloquear"
+ },
+ "Проект для автозапуска": {
+  "en": "Auto-start project",
+  "es": "Proyecto automático"
+ },
+ "О разработчике": {
+  "en": "About the developer",
+  "es": "Acerca del desarrollador"
+ },
+ "Угостить чаем": {
+  "en": "Buy me a tea",
+  "es": "Invítame a un té"
+ },
+ "Проверяю…": {
+  "en": "Checking…",
+  "es": "Comprobando…"
+ },
+ "Проверить обновления": {
+  "en": "Check for updates",
+  "es": "Buscar actualizaciones"
+ },
+ "Публичных релизов пока нет": {
+  "en": "No public releases yet",
+  "es": "Aún no hay versiones públicas"
+ },
+ "Доступно обновление": {
+  "en": "Update available",
+  "es": "Actualización disponible"
+ },
+ "Установлена последняя версия": {
+  "en": "You’re up to date",
+  "es": "Tienes la versión más reciente"
+ },
+ "Не удалось проверить обновления": {
+  "en": "Could not check for updates",
+  "es": "No se pudieron buscar actualizaciones"
+ },
+ "Версия": {
+  "en": "Version",
+  "es": "Versión"
+ },
+ "Разработчик": {
+  "en": "Developer",
+  "es": "Desarrollador"
+ },
+ "Сообщить об ошибке": {
+  "en": "Report a bug",
+  "es": "Informar de un error"
+ },
+ "Проект на GitHub": {
+  "en": "Project on GitHub",
+  "es": "Proyecto en GitHub"
+ },
+ "Цель выполнена": {
+  "en": "Goal reached",
+  "es": "Meta alcanzada"
+ },
+ "Сохранить историю для переноса…": {
+  "en": "Save history for transfer…",
+  "es": "Guardar historial para transferir…"
+ },
+ "Останови таймер и сохрани файл SQLite. На другом компьютере выбери «Восстановить…».": {
+  "en": "Stop the timer and save the SQLite file. Choose Restore on the other computer.",
+  "es": "Detén el temporizador y guarda el archivo SQLite. En el otro equipo, elige Restaurar."
+ },
+ "Высота графика · Двойной щелчок для сброса": {
+  "en": "Chart height · Double-click to reset",
+  "es": "Altura del gráfico · Doble clic para restablecer"
+ },
+ "Ширина панели · Двойной щелчок для сброса": {
+  "en": "Sidebar width · Double-click to reset",
+  "es": "Ancho del panel · Doble clic para restablecer"
+ },
+ "Изменить цель": {
+  "en": "Edit daily goal",
+  "es": "Editar objetivo diario"
+ },
+ "Вернуться к сводке": {
+  "en": "Back to summary",
+  "es": "Volver al resumen"
+ },
+ "3 мес.": {
+  "en": "3 mo",
+  "es": "3 meses"
+ },
+ "База создана более новой версией CodeTime. Обнови приложение.": {
+  "en": "This history was created by a newer version of CodeTime. Update the app.",
+  "es": "Este historial se creó con una versión más nueva de CodeTime. Actualiza la aplicación."
+ },
+ "Нажми сочетание…": {
+  "en": "Press shortcut…",
+  "es": "Pulsa el atajo…"
+ },
+ "Сочетание клавиш": {
+  "en": "Shortcut",
+  "es": "Atajo de teclado"
+ },
+ "Старт и стоп с клавиатуры в любой программе": {
+  "en": "Start and stop from the keyboard in any app",
+  "es": "Iniciar y parar con el teclado en cualquier app"
+ },
+ "Сочетание клавиш уже занято другой программой. Выбери другое в настройках.": {
+  "en": "Another app already uses this shortcut. Choose a different one in Settings.",
+  "es": "Otra aplicación ya usa este atajo. Elige otro en Ajustes."
+ },
+ "Продолжить": {
+  "en": "Continue",
+  "es": "Continuar"
+ },
+ "Засчитать простой": {
+  "en": "Count time away",
+  "es": "Contar la ausencia"
+ },
+ "Вернуть время с начала паузы и продолжить сессию": {
+  "en": "Add the time since the pause and continue the session",
+  "es": "Añadir el tiempo desde la pausa y continuar la sesión"
+ },
+ "Таймер на паузе": {
+  "en": "Timer paused",
+  "es": "Temporizador en pausa"
+ },
+ "Пауза началась в": {
+  "en": "Paused since",
+  "es": "En pausa desde las"
+ },
+ "Продолжить или засчитать это время?": {
+  "en": "Continue, or count the time away?",
+  "es": "¿Continuar o contar la ausencia?"
+ },
+ "Таймер идёт. Завершить CodeTime?": {
+  "en": "The timer is running. Quit CodeTime?",
+  "es": "El temporizador está en marcha. ¿Salir de CodeTime?"
+ },
+ "При выходе сессия остановится. Можно закрыть окно, и время продолжит считаться.": {
+  "en": "Quitting ends the session. You can close the window and keep timing.",
+  "es": "Al salir termina la sesión. Puedes cerrar la ventana y seguir contando."
+ },
+ "Остановить и выйти": {
+  "en": "Stop and quit",
+  "es": "Parar y salir"
+ },
+ "Не сейчас": {
+  "en": "Not now",
+  "es": "Ahora no"
+ },
+ "Пауза при блокировке экрана": {
+  "en": "Pause when the screen locks",
+  "es": "Pausar al bloquear la pantalla"
+ },
+ "Напоминать о паузе, когда я вернусь": {
+  "en": "Remind me about a pause when I return",
+  "es": "Recordarme la pausa cuando vuelva"
+ },
+ "Управление тегами…": {
+  "en": "Manage tags…",
+  "es": "Gestionar etiquetas…"
+ },
+ "Тегов пока нет": {
+  "en": "No tags yet",
+  "es": "Aún no hay etiquetas"
+ },
+ "Удалить тег?": {
+  "en": "Delete tag?",
+  "es": "¿Eliminar la etiqueta?"
+ },
+ "Удалить тег": {
+  "en": "Delete tag",
+  "es": "Eliminar etiqueta"
+ },
+ "Сессий с этим тегом:": {
+  "en": "Sessions with this tag:",
+  "es": "Sesiones con esta etiqueta:"
+ },
+ "Сессии и их время останутся. Отмена — Ctrl+Z.": {
+  "ru": "Сессии и их время останутся. Отмена — Ctrl+Z.",
+  "en": "The sessions and their time stay. Undo with Ctrl+Z.",
+  "es": "Las sesiones y su tiempo se conservan. Deshaz con Ctrl+Z."
+ },
+ "Не используется": {
+  "en": "Not used",
+  "es": "Sin usar"
+ },
+ "Сессий:": {
+  "en": "Sessions:",
+  "es": "Sesiones:"
+ },
+ "Тегов:": {
+  "en": "Tags:",
+  "es": "Etiquetas:"
+ },
+ "Выделить": {
+  "en": "Select",
+  "es": "Seleccionar"
+ },
+ "Сброс": {
+  "en": "Reset",
+  "es": "Restablecer"
+ },
+ "Вся история сессий": {
+  "en": "All session history",
+  "es": "Todo el historial"
+ },
+ "Настройки приложения": {
+  "en": "App settings",
+  "es": "Ajustes de la app"
+ },
+ "Удалить все сессии…": {
+  "en": "Delete all sessions…",
+  "es": "Eliminar todas las sesiones…"
+ },
+ "Удалить все сессии?": {
+  "en": "Delete all sessions?",
+  "es": "¿Eliminar todas las sesiones?"
+ },
+ "Удалить сессии": {
+  "en": "Delete sessions",
+  "es": "Eliminar sesiones"
+ },
+ "Удалить сессии и теги": {
+  "en": "Delete sessions and tags",
+  "es": "Eliminar sesiones y etiquetas"
+ },
+ "Таймер остановится. Сначала сохранится копия BeforeReset, её можно вернуть через «Восстановить…». Отменить через Ctrl+Z нельзя.": {
+  "ru": "Таймер остановится. Сначала сохранится копия BeforeReset, её можно вернуть через «Восстановить…». Отменить через Ctrl+Z нельзя.",
+  "en": "The timer stops. A BeforeReset copy is saved first, and you can bring it back with Restore…. Ctrl+Z cannot undo this.",
+  "es": "El temporizador se detiene. Antes se guarda una copia BeforeReset que puedes recuperar con Restaurar…. No se puede deshacer con Ctrl+Z."
+ },
+ "Сбросить настройки…": {
+  "en": "Reset settings…",
+  "es": "Restablecer ajustes…"
+ },
+ "Сбросить настройки?": {
+  "en": "Reset settings?",
+  "es": "¿Restablecer los ajustes?"
+ },
+ "Сбросить настройки": {
+  "en": "Reset settings",
+  "es": "Restablecer ajustes"
+ },
+ "По датам": {
+  "en": "By date",
+  "es": "Por fecha"
+ },
+ "Назад": {
+  "en": "Back",
+  "es": "Atrás"
+ },
+ "Показать всё": {
+  "en": "Show all",
+  "es": "Mostrar todo"
+ },
+ "из": {
+  "en": "of",
+  "es": "de"
+ },
+ "В среднем": {
+  "en": "Average",
+  "es": "Media"
+ },
+ "Запускать при входе в систему": {
+  "en": "Open at login",
+  "es": "Abrir al iniciar sesión"
+ },
+ "При входе в систему": {
+  "en": "At login",
+  "es": "Al iniciar sesión"
+ },
+ "Показывать таймер в трее": {
+  "en": "Show timer in the system tray",
+  "es": "Mostrar el temporizador en la bandeja del sistema"
+ },
+ "Пауза при переходе в сон": {
+  "en": "Pause when the computer goes to sleep",
+  "es": "Pausar cuando el equipo entre en reposo"
+ },
+ "После сессии обновляется Latest.sqlite. Хранятся до 30 дневных и 12 месячных копий. У каждого компьютера своя папка. Если история резко уменьшилась, прежняя копия остаётся в файле Kept. Для защиты от поломки диска выбери облачную папку или внешний диск.": {
+  "en": "Latest.sqlite is updated after each session. Up to 30 daily and 12 monthly copies are kept. Every computer has its own folder. If the history suddenly shrinks, the previous copy stays in a Kept file. Choose a cloud folder or an external drive to protect against disk failure.",
+  "es": "Latest.sqlite se actualiza después de cada sesión. Se guardan hasta 30 copias diarias y 12 mensuales. Cada equipo tiene su propia carpeta. Si el historial se reduce de golpe, la copia anterior queda en un archivo Kept. Elige una carpeta en la nube o un disco externo para protegerte de un fallo del disco."
+ },
+ "Язык, оформление, таймер, сочетание клавиш и папка копий станут как при первом запуске. Сессии, теги и готовые копии останутся.": {
+  "en": "Language, appearance, timer, shortcut and backup folder return to how they were on first launch. Sessions, tags and existing backups stay.",
+  "es": "El idioma, la apariencia, el temporizador, el atajo y la carpeta de copias vuelven a su estado inicial. Las sesiones, etiquetas y copias existentes se conservan."
+ },
+ "Система не сообщает о бездействии, поэтому автопауза недоступна.": {
+  "en": "This system does not report inactivity, so auto-pause is unavailable.",
+  "es": "Este sistema no informa de la inactividad, así que la pausa automática no está disponible."
+ },
+ "Сочетание задаётся в настройках системы.": {
+  "en": "The shortcut is managed in your system settings.",
+  "es": "El atajo se gestiona en los ajustes del sistema."
+ },
+ "Система не разрешает назначать сочетание. Добавь в её настройках команду:": {
+  "en": "This system does not let apps register shortcuts. Add this command in its settings:",
+  "es": "Este sistema no permite registrar atajos. Añade este comando en sus ajustes:"
+ }
+}

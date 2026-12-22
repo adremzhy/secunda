@@ -1,0 +1,18 @@
+<Project>
+  <PropertyGroup>
+    <Version>1.7.1</Version>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>CodeTime</RootNamespace>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Month and weekday names come from Lang.cs, so no ICU packages are needed. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath Condition="'$(ArtifactsPath)'==''">$(MSBuildThisFileDirectory)../.build/dotnet</ArtifactsPath>
+    <PathMap>$(MSBuildThisFileDirectory)..=/src</PathMap>
+    <Avalonia>12.2.2</Avalonia>
+  </PropertyGroup>
+</Project>

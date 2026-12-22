@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.adremzhy.codetime</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>CodeTime</name>
+  <summary>Coding timer with a calendar and a summary</summary>
+  <developer id="io.github.adremzhy"><name>Aider Dremzhy</name></developer>
+  <description>
+    <p>One button starts and stops the timer. The app keeps sessions, tags and notes, shows the last days, months and the year, and pauses when you walk away. The history stays on this computer.</p>
+  </description>
+  <launchable type="desktop-id">codetime.desktop</launchable>
+  <url type="homepage">https://github.com/adremzhy/CodeTime</url>
+  <content_rating type="oars-1.1"/>
+  <releases><release version="@VERSION@"/></releases>
+</component>

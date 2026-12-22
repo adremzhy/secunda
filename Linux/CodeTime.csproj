@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>codetime</AssemblyName>
+    <OutputType>WinExe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RuntimeIdentifiers>linux-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Shared/App/App.csproj"/>
+    <!-- The version Avalonia uses. -->
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.94.1"/>
+  </ItemGroup>
+</Project>

@@ -17,3 +17,5 @@ README_privat.md
 *.pem
 .env*
 display.json
+*.AppImage
+*.deb

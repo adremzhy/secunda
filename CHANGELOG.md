@@ -1,5 +1,10 @@
 # Changelog
 
+## Linux 1.7.1
+
+- First version for Linux x86_64, as an AppImage and a .deb. It has the features of the Mac app and opens its history. A desktop panel and a tray icon take the place of the widgets.
+- The Mac app has not changed.
+
 ## 1.7.1
 
 - Buy me a tea: a link to Ko-fi in Settings and About. Payment happens in the browser.
