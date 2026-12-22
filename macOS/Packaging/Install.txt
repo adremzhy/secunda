@@ -1,4 +1,4 @@
-CodeTime 1.6   /   macOS 15+   /   Apple Silicon + Intel
+CodeTime 1.7   /   macOS 15+   /   Apple Silicon + Intel
 
 УСТАНОВКА
 

@@ -30,9 +30,19 @@ final class Model: ObservableObject {
     private enum Change {
         case deleted([Session])
         case edited([Session])
+        case tagEdited(SessionTag)
+        case tagDeleted(SessionTag,[Session],automatic:Bool)
     }
     private var changes: [Change] = []
     var canUndo: Bool { !changes.isEmpty && recovery == nil }
+    // The tag window hides everything else, so it only offers to undo its own changes.
+    var canUndoTag: Bool {
+        switch changes.last {
+        case .tagEdited, .tagDeleted: canUndo
+        default: false
+        }
+    }
+    var managingTags = false
     private func remember(_ change: Change) {
         changes.append(change)
         if changes.count > 30 { changes.removeFirst() }
@@ -60,6 +70,7 @@ final class Model: ObservableObject {
     var returned: ((Session) -> Void)?
     private var lastSave = Date.distantPast
     private let testing: Bool
+    private let factory: Preferences
     var changed: (() -> Void)?
     var refreshStatus: (() -> Void)?
     private var closedCache: History?
@@ -112,13 +123,16 @@ final class Model: ObservableObject {
 
     init(testDirectory: URL? = nil) {
         testing = testDirectory != nil
+        var initial = Preferences()
+        if let testDirectory { initial.folder = testDirectory.appendingPathComponent("Backups").path }
+        factory = initial
         directory = testDirectory ?? URL.applicationSupportDirectory.appendingPathComponent("CodeTime")
         defaults = testDirectory.flatMap { UserDefaults(suiteName:$0.appendingPathComponent("Settings").path) } ?? .standard
         let upgraded = !testing && LegacySettings.adopt(defaults.persistentDomain(forName:LegacySettings.domain) ?? [:],into:defaults)
         backups = BackupState(defaults)
         language = AppLanguage(rawValue:defaults.string(forKey:"language") ?? "") ?? (testing || defaults.data(forKey:"settings") != nil ? .ru : .preferred(Locale.preferredLanguages))
         if let data = defaults.data(forKey:"settings"), let p = try? JSONDecoder().decode(Preferences.self,from:data) { preferences = p }
-        if let testDirectory { preferences.folder = testDirectory.appendingPathComponent("Backups").path }
+        if testing { preferences.folder = factory.folder }
         let fresh = !FileManager.default.fileExists(atPath:database.path)
         do {
             let opened = try Store(database)
@@ -442,9 +456,94 @@ final class Model: ObservableObject {
                 try store.batch(rows,inserting:true)
                 if let pending = rows.first(where:{ $0.reason == "recovered" }) { recovery = pending }
             case .edited(let rows): try store.batch(rows)
+            case .tagEdited(let tag): try store.saveTags(tags.map { $0.id == tag.id ? tag : $0 })
+            case .tagDeleted(let tag,let rows,let automatic):
+                // Skip sessions that were given other tags in the meantime.
+                let current = Dictionary(uniqueKeysWithValues:sessions.map { ($0.id,$0.tags?.map(\.id) ?? []) })
+                try store.restoreTag(tag,in:rows.filter { row in
+                    current[row.id] == (row.tags ?? []).map(\.id).filter { $0 != tag.id }
+                })
+                if automatic { preferences.options.automaticProject = tag.id }
             }
             changes.removeLast()
         }
+    }
+
+    // Creates the tag or changes it in every session.
+    func saveTag(_ tag: SessionTag) throws {
+        guard let store else { throw Problem("База недоступна") }
+        var tag = tag
+        tag.name = tag.name.trimmingCharacters(in:.whitespacesAndNewlines)
+        let prior = tags.first { $0.id == tag.id }
+        guard prior != tag else { return }
+        try store.saveTags(tags.filter { $0.id != tag.id }+[tag])
+        try reload()
+        if let prior { remember(.tagEdited(prior)) }
+        publish()
+        changed?()
+        backup()
+    }
+
+    func deleteTag(_ tag: SessionTag) {
+        guard let tag = tags.first(where:{ $0.id == tag.id }) else { return }
+        let rows = sessions.filter { $0.tags?.contains { $0.id == tag.id } == true }
+        let automatic = preferences.options.automaticProject == tag.id
+        commit { store in
+            try store.deleteTag(tag.id)
+            remember(.tagDeleted(tag,rows,automatic:automatic))
+            if automatic { preferences.options.automaticProject = "none" }
+        }
+    }
+
+    // One click in the session menu. Other tags stay. nil removes the current project.
+    func assign(_ project: SessionTag?, ids: Set<String>) {
+        var patch = SessionPatch()
+        patch.project = project
+        patch.clearProject = project == nil
+        if let live, ids == [live.id] {
+            commit({ try $0.save(patch.apply(live)) },copy:false)
+            return
+        }
+        do { try apply(patch,ids:ids,catalog:tags) } catch { warning = error.localizedDescription }
+    }
+
+    // Deletes the whole history. A running session ends first, so the copy contains it.
+    func resetSessions(tags removingTags: Bool) {
+        do {
+            guard let store else { throw Problem("База недоступна. Восстанови её из копии в настройках.") }
+            stop()
+            flush()
+            if !sessions.isEmpty || !tags.isEmpty { try saveBeforeReset(store) }
+            try store.clear(tags:removingTags)
+            changes.removeAll()
+            recovery = nil
+            selected = nil
+            if removingTags, !["last","none"].contains(preferences.options.automaticProject) {
+                preferences.options.automaticProject = "none"
+            }
+            try reload()
+            schedule()
+            publish()
+            changed?()
+            backup()
+        } catch { warning = error.localizedDescription }
+    }
+
+    // Next to the other copies, where "Restore" opens. An unplugged drive must not block the reset.
+    private func saveBeforeReset(_ store: Store) throws {
+        let name = "BeforeReset-\(Clock.date(Date(),"yyyyMMdd-HHmmss")).sqlite"
+        do {
+            try FileManager.default.createDirectory(at:backupFolder,withIntermediateDirectories:true)
+            try store.copy(to:backupFolder.appendingPathComponent(name))
+        } catch { try store.copy(to:directory.appendingPathComponent(name)) }
+    }
+
+    // Back to the first launch. History, tags and existing copies stay.
+    func resetSettings() {
+        for key in ["sidebarWidth","chartHeight","summaryPeriod","reportPeriod"] { defaults.removeObject(forKey:key) }
+        preferences = factory
+        language = testing ? .ru : .preferred(Locale.preferredLanguages)
+        if !testing, !login { loginChange(true) }
     }
 
     func apply(_ patch: SessionPatch, ids:Set<String>, catalog:[SessionTag]) throws {

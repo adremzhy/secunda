@@ -113,8 +113,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         system.addObserver(self,selector:#selector(unlocked),name:.init("com.apple.screenIsUnlocked"),object:nil)
         NSEvent.addLocalMonitorForEvents(matching:.keyDown) { [weak self] event in
             guard let self, event.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting([.capsLock,.numericPad]) == .command,
-                  !(NSApp.keyWindow?.firstResponder is NSTextView),
-                  NSApp.keyWindow === self.window || NSApp.keyWindow?.sheetParent === self.window else { return event }
+                  !(NSApp.keyWindow?.firstResponder is NSTextView) else { return event }
+            if self.model.managingTags {
+                guard event.charactersIgnoringModifiers == "z", self.model.canUndoTag else { return event }
+                self.model.undo()
+                return nil
+            }
+            guard NSApp.keyWindow === self.window || NSApp.keyWindow?.sheetParent === self.window else { return event }
             if event.charactersIgnoringModifiers == "z", self.model.canUndo,
                NSApp.keyWindow === self.window || self.model.showingReport {
                 self.model.undo()
@@ -168,7 +173,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         }
     }
 
-    @objc func undo(_ sender: Any?) { model.undo() }
+    @objc func undo(_ sender: Any?) { if !model.managingTags || model.canUndoTag { model.undo() } }
 
     @objc nonisolated func unlocked() {
         Task { @MainActor [weak self] in

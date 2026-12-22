@@ -4,13 +4,17 @@ struct ReportView: View {
     @ObservedObject var model: Model
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
-    @State private var period = ReportPeriod.all
+    @State private var period = UserDefaults.standard.string(forKey:"reportPeriod").flatMap(ReportPeriod.init) ?? .all
     @State private var from = Clock.shift(Date(),by:-29)
     @State private var to = Date()
     @State private var filter = TagFilter.all
     @State private var byProject = false
     @State private var editing: Session?
     @State private var hover: String?
+    @State private var managingTags = false
+    // Where a click on a bar came from.
+    private struct Range { let period: ReportPeriod; let from, to: Date }
+    @State private var trail: [Range] = []
     private var lang: AppLanguage { model.language }
     private var p: Palette { Palette(scheme,theme:model.preferences.theme) }
     private var selectedTag: SessionTag? { model.tags.first { $0.id == filter.tagID } }
@@ -31,32 +35,42 @@ struct ReportView: View {
                     HStack(spacing:18) {
                         metric("Всего времени",lang.units(data.total))
                         Divider()
-                        metric("Дней занятий",String(data.activeDays))
+                        metric("Дней занятий",String(data.activeDays),caption:lang("из")+" \(data.days.count)")
                         Divider()
-                        metric("В среднем за день",data.activeDays > 0 ? lang.units(data.average) : "—",caption:"Только дни занятий")
+                        metric("В среднем за день",data.activeDays > 0 ? lang.units(data.average) : "—",caption:lang("Только дни занятий"))
+                        Divider()
+                        metric("Сессии",String(data.rows.count),caption:data.rows.isEmpty ? nil : lang("В среднем")+" "+lang.units(data.total/Double(data.rows.count)))
                     }.frame(height:72)
                     Divider()
                     HStack {
                         Picker(lang("График"),selection:Binding(get:{ byProject },set:{ value in
                             hover = nil
-                            if value { filter = .all }
+                            // One project has nothing to compare. A tag still splits into projects.
+                            if value, case .project = filter { filter = .all }
                             byProject = value
                         })) {
-                            Text(lang("По дням")).tag(false)
+                            Text(lang("По датам")).tag(false)
                             Text(lang("По проектам")).tag(true)
-                        }.labelsHidden().pickerStyle(.segmented).frame(width:220)
+                        }.labelsHidden().pickerStyle(.segmented).fixedSize()
+                        if !trail.isEmpty {
+                            Button { back() } label: { Label(lang("Назад"),systemImage:"chevron.left") }.buttonStyle(.link)
+                        }
                         Spacer()
                         if let hover {
                             Text(hover).lineLimit(1).fontWeight(.medium)
                         } else if byProject {
                             Text(lang("По основному тегу")).foregroundStyle(p.sub)
                         } else if let first = data.days.first, let last = data.days.last {
-                            Text(lang.date(first.id,"d MMM yy")+" – "+lang.date(last.id,"d MMM yy")).foregroundStyle(p.sub)
+                            Text(span(first.id,last.id)).foregroundStyle(p.sub)
                         }
                     }
                     if data.rows.isEmpty {
-                        Text(lang("Нет сессий за этот период")).foregroundStyle(p.sub)
-                            .frame(maxWidth:.infinity,maxHeight:.infinity)
+                        VStack(spacing:10) {
+                            Text(lang("Нет сессий за этот период")).foregroundStyle(p.sub)
+                            if filter != .all || period != .all {
+                                Button(lang("Показать всё")) { filter = .all; choose(.all) }.buttonStyle(.link)
+                            }
+                        }.frame(maxWidth:.infinity,maxHeight:.infinity)
                     } else {
                         chart(data).frame(height:145)
                         Divider()
@@ -65,8 +79,6 @@ struct ReportView: View {
                             Spacer()
                             if case .project = filter {
                                 Button(lang("Все проекты")) { filter = .all; byProject = true }.buttonStyle(.link)
-                            } else if !byProject {
-                                Text(String(data.rows.count)).foregroundStyle(p.sub)
                             }
                         }
                         if byProject {
@@ -82,21 +94,47 @@ struct ReportView: View {
                 }
             }
         }
-        .padding(24).frame(width:680,height:630,alignment:.top)
+        .padding(24).frame(width:680,height:700,alignment:.top)
         .background(p.surface).foregroundStyle(p.ink).tint(p.accent)
         .environment(\.locale,lang.locale)
         .onAppear { model.showingReport = true }
         .onDisappear { model.showingReport = false; model.clearReport() }
         .sheet(item:$editing) { session in EditView(model:model,row:session) }
-        .onChange(of:model.reportRequest,initial:true) { _, tag in
-            if let tag { filter = .project(tag.id.isEmpty ? nil : tag.id); period = .week; byProject = false }
+        .sheet(isPresented:$managingTags) { TagManager(model:model) }
+        .onChange(of:model.tags) { _, tags in
+            if let id = filter.tagID, !tags.contains(where:{ $0.id == id }) { filter = .all }
         }
+        .onChange(of:model.reportRequest,initial:true) { _, tag in
+            if let tag { filter = .project(tag.id.isEmpty ? nil : tag.id); period = .week; byProject = false; trail = [] }
+        }
+        .onChange(of:[from,to]) { hover = nil }
         .onChange(of:period) { hover = nil }
         .onChange(of:filter) { hover = nil }
     }
 
+    private func choose(_ value: ReportPeriod) {
+        period = value
+        trail = []
+        // Picked dates belong to one visit.
+        if value != .custom { UserDefaults.standard.set(value.rawValue,forKey:"reportPeriod") }
+    }
+
+    private func open(_ bar: ReportBar) {
+        trail.append(Range(period:period,from:from,to:to))
+        (from,to,period) = (bar.id,bar.last,.custom)
+    }
+
+    private func back() {
+        guard let last = trail.popLast() else { return }
+        (from,to,period) = (last.from,last.to,last.period)
+    }
+
+    private func span(_ first: Date, _ last: Date) -> String {
+        first == last ? lang.date(first,"d MMMM yyyy") : lang.date(first,"d MMM yy")+" – "+lang.date(last,"d MMM yy")
+    }
+
     private var filters: some View {
-        VStack(spacing:10) {
+        VStack(alignment:.leading,spacing:10) {
             HStack(spacing:18) {
                 VStack(alignment:.leading,spacing:5) {
                     Text(lang("Тег")).fontWeight(.medium)
@@ -104,7 +142,7 @@ struct ReportView: View {
                         if selectedTag != nil { Circle().fill(accent).frame(width:11,height:11) }
                         Picker(lang("Тег"),selection:Binding(get:{ filter },set:{ value in
                             filter = value
-                            byProject = false
+                            if case .project = value { byProject = false }
                         })) {
                             Text(lang("Все теги")).tag(TagFilter.all)
                             Text(lang("Без тега")).tag(TagFilter.project(nil))
@@ -114,11 +152,13 @@ struct ReportView: View {
                             Divider()
                             ForEach(model.tags) { tag in Text(tag.name).tag(TagFilter.tag(tag.id)) }
                         }.labelsHidden()
+                        Button { managingTags = true } label: { Image(systemName:"pencil") }
+                            .help(lang("Управление тегами…")).accessibilityLabel(lang("Управление тегами…"))
                     }
                 }
                 VStack(alignment:.leading,spacing:5) {
                     Text(lang("Период")).fontWeight(.medium)
-                    Picker(lang("Период"),selection:$period) {
+                    Picker(lang("Период"),selection:Binding(get:{ period },set:choose)) {
                         ForEach(ReportPeriod.allCases,id:\.self) { item in Text(lang(item.rawValue)).tag(item) }
                     }.labelsHidden()
                 }
@@ -136,8 +176,8 @@ struct ReportView: View {
     private func metric(_ key: String, _ value: String, caption: String? = nil) -> some View {
         VStack(alignment:.leading,spacing:3) {
             Text(lang(key)).foregroundStyle(p.sub)
-            Text(value).font(.system(size:24,weight:.bold)).lineLimit(1).minimumScaleFactor(0.65)
-            Text(caption.map { lang($0) } ?? " ").font(.caption).foregroundStyle(p.sub)
+            Text(value).font(.system(size:24,weight:.bold)).lineLimit(1).minimumScaleFactor(0.65).frame(height:29)
+            Text(caption ?? " ").font(.caption).foregroundStyle(p.sub).lineLimit(1).minimumScaleFactor(0.8)
         }.frame(maxWidth:.infinity,alignment:.leading)
     }
 
@@ -148,10 +188,12 @@ struct ReportView: View {
     }
 
     private func chart(_ data: Report) -> some View {
-        let count = byProject ? data.projects.count : data.days.count
-        let peak = max(1,byProject ? data.projects.first?.seconds ?? 0 : data.days.map(\.seconds).max() ?? 0)
+        let count = byProject ? data.projects.count : data.bars.count
+        let peak = max(1,byProject ? data.projects.first?.seconds ?? 0 : data.bars.map(\.seconds).max() ?? 0)
         return GeometryReader { geo in
-            let width = max(byProject ? 90 : 48,geo.size.width/CGFloat(max(1,count)))
+            let width = max(byProject ? 90 : 19,geo.size.width/CGFloat(max(1,count)))
+            // Label every bar while there is room, then every second, third and so on.
+            let step = max(1,Int((50/width).rounded(.up)))
             ZStack(alignment:.bottomLeading) {
                 VStack(spacing:0) {
                     ForEach(0..<4,id:\.self) { i in
@@ -170,9 +212,12 @@ struct ReportView: View {
                                 }.buttonStyle(.plain)
                             }
                         } else {
-                            ForEach(data.days) { day in
-                                let label = lang.date(day.id,count <= 7 ? "EEE" : "d MMM").capitalized
-                                bar(label,detail:lang.date(day.id,"d MMMM yyyy"),seconds:day.seconds,peak:peak,width:width,color:accent)
+                            ForEach(Array(data.bars.enumerated()),id:\.element.id) { index, item in
+                                let shown = step == 1 || (index % step == step/2 && index < count-1)
+                                let column = bar(shown ? label(item,data) : "",detail:detail(item,data),seconds:item.seconds,peak:peak,width:width,color:accent)
+                                if count > 1 {
+                                    Button { open(item) } label: { column }.buttonStyle(.plain)
+                                } else { column }
                             }
                         }
                     }
@@ -182,14 +227,26 @@ struct ReportView: View {
         }
     }
 
+    private func label(_ bar: ReportBar, _ data: Report) -> String {
+        switch data.unit {
+        case .month: lang.date(bar.id,data.bars.count > 12 ? "LLL yy" : "LLL").capitalized
+        case .day where data.bars.count <= 7: lang.date(bar.id,"EEE").capitalized
+        default: lang.date(bar.id,"d MMM")
+        }
+    }
+
+    private func detail(_ bar: ReportBar, _ data: Report) -> String {
+        data.unit == .month ? lang.date(bar.id,"LLLL yyyy").capitalized : span(bar.id,bar.last)
+    }
+
     private func bar(_ label: String, detail: String, seconds: Double, peak: Double, width: CGFloat, color: Color) -> some View {
         let description = detail+" · "+lang.units(seconds)
         return VStack(spacing:6) {
             Spacer(minLength:0)
-            Text(Clock.duration(seconds)).font(.system(size:12,weight:.semibold).monospacedDigit())
-            RoundedRectangle(cornerRadius:5).fill(seconds > 0 ? color : p.inactive)
+            if width >= (peak >= 100*3600 ? 52 : 34) { Text(Clock.duration(seconds)).font(.system(size:12,weight:.semibold).monospacedDigit()) }
+            RoundedRectangle(cornerRadius:min(5,width/6)).fill(seconds > 0 ? color : p.inactive)
                 .frame(width:min(66,width*0.68),height:max(3,92*seconds/peak))
-            Text(label).font(.system(size:12)).lineLimit(1).frame(height:20)
+            Text(label).font(.system(size:12)).lineLimit(1).fixedSize(horizontal:width < 50,vertical:false).frame(width:width,height:20)
         }.frame(width:width,height:145).contentShape(Rectangle())
         .help(description).accessibilityLabel(description)
         .onHover { inside in

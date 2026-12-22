@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.7
+
+New
+
+- Manage tags in one window: rename, recolor, create or delete a tag and see how much it is used. Open it from Settings, the summary, a session menu or the tag list. ⌘Z reverts edits and deletions.
+- Assign a project straight from the session menu, for the running session too.
+- Reset in Settings: delete all sessions, with or without tags, or return the app to its default settings. A copy of the history is saved first.
+- LinkedIn link in About.
+
+Changed
+
+- The session menu has one Select command instead of three. Delete is red.
+- The summary chart always fits the window. It shows days for up to a month, weeks for up to half a year and months beyond that. Click a bar to open that period and Back to return.
+- The project breakdown respects the selected tag.
+- The summary shows the number of sessions and their average length, displays the time next to the project and remembers the period.
+
 ## 1.6
 
 New

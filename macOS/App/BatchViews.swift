@@ -11,7 +11,8 @@ struct SessionList: View {
     @State private var selecting = false
     @State private var editing = false
     @State private var deleting = false
-    @State private var projectsOnly = false
+    @State private var doomed = Set<String>()
+    @State private var managingTags = false
     private var lang: AppLanguage { model.language }
     private var p: Palette { Palette(scheme,theme:model.preferences.theme) }
     private var available: [String] { rows.filter { $0.session.end != nil }.map(\.id) }
@@ -24,10 +25,8 @@ struct SessionList: View {
         }
     }
     private func finish() { selecting = false; selection = RowSelection() }
-    private func choose(_ id:String) {
-        if !ids.contains(id) { selection = RowSelection(); selection.ids = [id] }
-        selecting = true
-    }
+    // A menu on a selected row acts on the whole selection, on any other row only on that row.
+    private func targets(_ id:String) -> Set<String> { ids.contains(id) ? ids : [id] }
     private func all() {
         selection.ids = Set(available)
         selecting = true
@@ -64,27 +63,7 @@ struct SessionList: View {
                             .contentShape(Rectangle())
                         }.buttonStyle(.plain).disabled(s.end == nil)
                         .help(s.end == nil ? lang("Сначала останови таймер") : s.title ?? lang("Изменить сессию"))
-                        .contextMenu {
-                            if s.end != nil {
-                                Button(lang("Продолжить")) { model.resume(s) }.disabled(!model.canContinue)
-                                Button(lang("Изменить сессию")) { edit(s) }
-                                Button(lang("Назначить проект")) { choose(s.id); projectsOnly = true; editing = true }
-                                Divider()
-                                Button(lang(checked ? "Снять выделение" : "Выбрать")) {
-                                    selecting = true
-                                    selection.select(s.id,in:available,range:false,additive:true)
-                                }
-                                Button(lang("Выбрать несколько…")) { choose(s.id) }
-                                Button(lang("Выделить всё")) { all() }
-                                if checked && ids.count > 1 {
-                                    Button(lang("Изменить выбранные")) { projectsOnly = false; editing = true }
-                                }
-                                Divider()
-                                Button(lang(checked && ids.count > 1 ? "Удалить выбранные" : "Удалить"),role:.destructive) {
-                                    choose(s.id); deleting = true
-                                }
-                            }
-                        }
+                        .contextMenu { menu(s) }
                         Rectangle().fill(p.line).frame(height:1)
                     }
                 }
@@ -97,28 +76,76 @@ struct SessionList: View {
                     Button(lang("Готово")) { finish() }.buttonStyle(.link)
                 }
                 HStack {
-                    Button(role:.destructive) { deleting = true } label: {
+                    Button(role:.destructive) { doomed = ids; deleting = true } label: {
                         Label(lang("Удалить"),systemImage:"trash").foregroundStyle(.red)
                     }
                     Spacer()
-                    Button(lang("Изменить")) { projectsOnly = false; editing = true }.buttonStyle(.borderedProminent)
+                    Button(lang("Изменить")) { editing = true }.buttonStyle(.borderedProminent)
                 }.disabled(ids.isEmpty)
             }
         }
         .onReceive(NotificationCenter.default.publisher(for:.init("CodeTimeSelectAll"))) { _ in
             if !available.isEmpty && (day == nil) == model.showingReport { all() }
         }
-        .confirmationDialog(lang("Удалить выбранные сессии?")+" (\(ids.count))",isPresented:$deleting,titleVisibility:.visible) {
-            Button(lang("Удалить"),role:.destructive) { model.delete(ids); finish() }
+        .sheet(isPresented:$managingTags) { TagManager(model:model) }
+        .confirmationDialog(lang(doomed.count == 1 ? "Удалить сессию?" : "Удалить выбранные сессии?")+(doomed.count == 1 ? "" : " (\(doomed.count))"),
+                            isPresented:$deleting,titleVisibility:.visible) {
+            Button(lang("Удалить"),role:.destructive) { model.delete(doomed); if doomed == ids { finish() } }
             Button(lang("Отмена"),role:.cancel) {}
         } message: { Text(lang("Удаляется вся сессия, включая время за пределами выбранного периода. Отмена — ⌘Z.")) }
         .sheet(isPresented:$editing) {
-            BatchEditor(model:model,ids:ids,seconds:duration,projectsOnly:projectsOnly,done:finish)
+            BatchEditor(model:model,ids:ids,seconds:duration,done:finish)
         }
         .onChange(of:available) { _, visible in
             selection.ids.formIntersection(visible)
             if visible.isEmpty { finish() }
         }
+    }
+
+    @ViewBuilder private func menu(_ s:Session) -> some View {
+        let targets = targets(s.id)
+        let checked = ids.contains(s.id)
+        if s.end == nil {
+            projects(s,[s.id])
+        } else {
+            if targets.count > 1 {
+                Button(lang("Изменить выбранные")) { editing = true }
+            } else {
+                if model.canContinue { Button(lang("Продолжить")) { model.resume(s) } }
+                Button(lang("Изменить сессию")) { edit(s) }
+            }
+            projects(s,targets)
+            Divider()
+            Button(lang(checked ? "Снять выделение" : "Выделить")) {
+                selecting = true
+                selection.select(s.id,in:available,range:false,additive:true)
+            }
+            Divider()
+            Button(role:.destructive) { doomed = targets; deleting = true } label: {
+                Text(red(lang(targets.count > 1 ? "Удалить выбранные" : "Удалить")))
+            }
+        }
+    }
+
+    private func projects(_ s:Session,_ targets:Set<String>) -> some View {
+        Menu(lang("Назначить проект")) {
+            ForEach(model.tags) { tag in
+                Toggle(tag.name,isOn:Binding(get:{ targets.count == 1 && s.project?.id == tag.id },
+                                             set:{ _ in model.assign(tag,ids:targets) }))
+            }
+            if !model.tags.isEmpty { Divider() }
+            if targets.count > 1 || s.project != nil {
+                Button(lang("Убрать основной")) { model.assign(nil,ids:targets) }
+            }
+            Button(lang("Управление тегами…")) { managingTags = true }
+        }
+    }
+
+    // Menus ignore foregroundStyle. AppKit does draw colors from an attributed title.
+    private func red(_ title:String) -> AttributedString {
+        var text = AttributedString(title)
+        text.appKit.foregroundColor = .systemRed
+        return text
     }
 
     @ViewBuilder private func item(_ row:ReportRow) -> some View {
@@ -131,7 +158,8 @@ struct SessionList: View {
         if day == nil {
             Circle().fill(color).frame(width:9,height:9)
             Text(lang.date(row.start,"d MMM yy")).frame(width:86,alignment:.leading).foregroundStyle(p.sub)
-            Text(title.isEmpty ? interval : title)
+            Text(interval).monospacedDigit().fixedSize().frame(minWidth:98,alignment:.leading)
+            Text(title)
             Spacer()
         } else if selecting {
             VStack(alignment:.leading,spacing:3) {
@@ -160,7 +188,6 @@ private struct BatchEditor: View {
     @ObservedObject var model: Model
     let ids:Set<String>
     let seconds:Double
-    let projectsOnly:Bool
     let done:()->Void
     @State private var catalog:[SessionTag] = []
     @State private var selected:[SessionTag]?
@@ -189,18 +216,16 @@ private struct BatchEditor: View {
                         ForEach(catalog) { t in Text(t.name).tag(t.id) }
                     }
                     Text(lang("Первый оставшийся тег становится основным. Выбранный проект имеет приоритет.")).font(.caption).foregroundStyle(.secondary)
-                    if !projectsOnly {
-                        Divider()
-                        Picker(lang("Теги"),selection:$patch.tagAction) {
-                            ForEach(SessionPatch.Tags.allCases,id:\.self) { op in Text(lang(op.rawValue)).tag(op) }
-                        }.disabled(draft != nil)
-                        if patch.tagAction != .keep {
-                            TagEditor(language:lang,catalog:$catalog,selected:$selected,draft:$draft,batch:true)
-                        }
-                        Divider()
-                        field("Название",$patch.titleAction,$patch.title)
-                        field("Заметки",$patch.notesAction,$patch.notes)
+                    Divider()
+                    Picker(lang("Теги"),selection:$patch.tagAction) {
+                        ForEach(SessionPatch.Tags.allCases,id:\.self) { op in Text(lang(op.rawValue)).tag(op) }
+                    }.disabled(draft != nil)
+                    if patch.tagAction != .keep {
+                        TagEditor(model:model,catalog:$catalog,selected:$selected,draft:$draft,batch:true)
                     }
+                    Divider()
+                    field("Название",$patch.titleAction,$patch.title)
+                    field("Заметки",$patch.notesAction,$patch.notes)
                     Label(lang("Время сессий сохранится"),systemImage:"info.circle").foregroundStyle(.secondary)
                 }.padding(6)
             }
@@ -219,7 +244,8 @@ private struct BatchEditor: View {
                 }.keyboardShortcut(.defaultAction).disabled(incomplete)
             }
         }.onAppear { catalog = model.tags }
-        .padding(22).frame(width:540,height:projectsOnly ? 240 : patch.tagAction == .keep && patch.notesAction == .keep && patch.titleAction == .keep ? 390 : 530)
+        .onChange(of:catalog) { if project != "remove", !catalog.contains(where:{ $0.id == project }) { project = "" } }
+        .padding(22).frame(width:540,height:patch.tagAction == .keep && patch.notesAction == .keep && patch.titleAction == .keep ? 390 : 530)
         .background(Palette(scheme,theme:model.preferences.theme).surface)
     }
 

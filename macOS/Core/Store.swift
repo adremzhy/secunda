@@ -209,6 +209,49 @@ final class Store {
         }
     }
 
+    private func transaction(_ work: () throws -> Void) throws {
+        try sql("BEGIN IMMEDIATE")
+        do {
+            try work()
+            try sql("COMMIT")
+        } catch { try? sql("ROLLBACK"); throw error }
+    }
+
+    func saveTags(_ tags: [SessionTag]) throws {
+        try transaction { try saveCatalog(tags) }
+    }
+
+    // Sessions keep their time. The tags after the deleted one move up, so the next one becomes the project.
+    func deleteTag(_ id: String) throws {
+        let shift = 1_000_000
+        try transaction {
+            for query in ["""
+                UPDATE session_tags SET position=position+\(shift) WHERE position>(
+                    SELECT position FROM session_tags AS gone WHERE gone.session_id=session_tags.session_id AND gone.tag_id=?1)
+                """,
+                "DELETE FROM session_tags WHERE tag_id=?1",
+                "DELETE FROM tags WHERE id=?1"] {
+                let p = try statement(query)
+                defer { sqlite3_finalize(p) }
+                sqlite3_bind_text(p,1,id,-1,unsafeBitCast(-1,to:sqlite3_destructor_type.self))
+                guard sqlite3_step(p) == SQLITE_DONE else { throw failure() }
+            }
+            // Positions are unique within a session, so rows move away first and come back one lower.
+            try sql("UPDATE session_tags SET position=position-\(shift+1) WHERE position>=\(shift)")
+        }
+    }
+
+    func restoreTag(_ tag: SessionTag, in rows: [Session]) throws {
+        try transaction {
+            try saveCatalog(catalog()+[tag])
+            for row in rows { try replaceTags(row) }
+        }
+    }
+
+    func clear(tags: Bool) throws {
+        try transaction { try sql(tags ? "DELETE FROM sessions; DELETE FROM tags" : "DELETE FROM sessions") }
+    }
+
     func save(_ s: Session, catalog tags: [SessionTag]? = nil) throws {
         try sql("BEGIN IMMEDIATE")
         do {

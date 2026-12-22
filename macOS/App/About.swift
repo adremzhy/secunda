@@ -2,6 +2,8 @@ import SwiftUI
 
 enum PublicLinks {
     static let github = URL(string:"https://github.com/adremzhy")!
+    // Replace with the direct profile address, https://www.linkedin.com/in/…
+    static let linkedin = URL(string:"https://www.linkedin.com/search/results/people/?keywords=Aider%20Dremzhy")!
     static let telegram = URL(string:"https://t.me/buildtestdeploy")!
     static let repository = github.appendingPathComponent("CodeTime")
     static let release = URL(string:"https://api.github.com/repos/adremzhy/CodeTime/releases/latest")!
@@ -90,6 +92,7 @@ struct AboutView: View {
                 HStack { Label(lang("Разработчик"),systemImage:"person"); Spacer(); Text("Aider Dremzhy") }
                 Divider()
                 contact("GitHub","chevron.left.forwardslash.chevron.right","@adremzhy",PublicLinks.github)
+                contact("LinkedIn","person.crop.rectangle","Aider Dremzhy",PublicLinks.linkedin)
                 contact("Telegram","paperplane","@buildtestdeploy",PublicLinks.telegram)
                 Divider()
                 contact(lang("Сообщить об ошибке"),"ladybug",hasRelease ? "GitHub" : "Telegram",

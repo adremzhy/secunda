@@ -248,6 +248,9 @@ struct Check {
         try checkSettings(path)
         try checkBackups(path)
         try checkStore(path)
+        try checkTags(path)
+        try checkResets(path)
+        try checkBars()
         print(count,"checks passed")
     }
 
@@ -654,5 +657,123 @@ struct Check {
         let restored = try target.read()
         print("     restore of 10000 sessions",time)
         try verify(restored == many.reversed() && time < .seconds(1),"large history restores in full and quickly")
+    }
+
+    static func checkTags(_ path: URL) throws {
+        let m = Model(testDirectory:path.appendingPathComponent("tags-"+UUID().uuidString))
+        m.preferences.backup = false
+        let a = SessionTag(name:"A",rgb:1), b = SessionTag(name:"B",rgb:2), c = SessionTag(name:"C",rgb:3), d = SessionTag(name:"D",rgb:4)
+        let base = Date().addingTimeInterval(-90000)
+        for (i,tags) in [[a,b,c,d],[b],[c,a],[b,c],nil].enumerated() {
+            var s = Session(base.addingTimeInterval(Double(i)*1000),base.addingTimeInterval(Double(i)*1000+600))
+            s.tags = tags
+            try m.saveEdit(s,catalog:[a,b,c,d])
+        }
+        m.begin(base.addingTimeInterval(6000),project:b)
+        m.preferences.options.automaticProject = b.id
+        let before = m.sessions
+        func names() -> [String] { m.sessions.map { ($0.tags ?? []).map(\.name).joined() } }
+        try verify(names() == ["B","","BC","CA","B","ABCD"],"tags before")
+        m.deleteTag(b)
+        try verify(names() == ["","","C","CA","","ACD"] && m.tags.map(\.name) == ["A","C","D"] && m.warning == nil,"deleting a tag closes the gaps")
+        try verify(m.sessions.map(\.start) == before.map(\.start) && m.sessions.map(\.end) == before.map(\.end),"deleting a tag keeps sessions and time")
+        try verify(m.preferences.options.automaticProject == "none" && m.canUndoTag,"automatic start forgets a deleted project")
+        try Store(m.database,readOnly:true).check()
+        m.undo()
+        try verify(m.sessions == before && m.tags == [a,b,c,d] && m.preferences.options.automaticProject == b.id,"undo restores the tag everywhere")
+        m.deleteTag(b)
+        m.assign(d,ids:[m.live!.id])
+        m.undo()
+        try verify(m.live?.tags == [d] && m.sessions[2].tags == [b,c],"undo keeps newer choices")
+        var renamed = a
+        renamed.name = "  Renamed "; renamed.rgb = 9
+        try m.saveTag(renamed)
+        try verify(m.sessions.filter { $0.tags?.contains { $0.name == "Renamed" && $0.rgb == 9 } == true }.count == 2,"rename applies everywhere")
+        var refused = 0
+        for name in ["c","  "] { var bad = a; bad.name = name; do { try m.saveTag(bad) } catch { refused += 1 } }
+        try verify(refused == 2 && m.tags.contains { $0.name == "Renamed" },"duplicate and empty names refused")
+        m.undo()
+        try verify(m.tags == [a,b,c,d],"undo a rename")
+        try m.saveTag(SessionTag(name:"New",rgb:5))
+        try verify(m.tags.count == 5 && !m.canUndoTag,"new tag without a session")
+        let done = m.sessions.last!
+        m.assign(c,ids:[done.id])
+        try verify(m.sessions.last?.tags == [c,a,b,d],"menu project moves to the front")
+        m.assign(nil,ids:[done.id])
+        try verify(m.sessions.last?.tags == [a,b,d],"menu removes the project only")
+        let local = SessionTag(name:"Local",rgb:7)
+        var edited = c; edited.name = "Edited here"
+        var elsewhere = d; elsewhere.name = "Changed there"
+        let merged = [a,b,edited,d,local].merging(from:[a,b,c,d],to:[a,c,elsewhere,renamedCopy(b)],adding:true)
+        try verify(merged.map(\.name) == ["A","Edited here","Changed there","Local","Copy"],"open editor follows tag changes")
+        try verify([b].merging(from:[a,b],to:[a],adding:false).isEmpty,"deleted tag leaves the open editor")
+    }
+    private static func renamedCopy(_ tag: SessionTag) -> SessionTag { SessionTag(name:"Copy",rgb:tag.rgb) }
+
+    static func checkResets(_ path: URL) throws {
+        let m = Model(testDirectory:path.appendingPathComponent("reset-"+UUID().uuidString))
+        let tag = SessionTag(name:"Tag",rgb:1)
+        let base = Date().addingTimeInterval(-90000)
+        for i in 0..<3 {
+            var s = Session(base.addingTimeInterval(Double(i)*1000),base.addingTimeInterval(Double(i)*1000+600))
+            s.tags = [tag]
+            try m.saveEdit(s,catalog:[tag])
+        }
+        m.remove(m.sessions[0].id)
+        m.begin(Date().addingTimeInterval(-60),project:tag)
+        m.preferences.minutes = 40; m.preferences.theme = .olive; m.preferences.options.goal = true
+        m.resetSettings()
+        try verify(m.preferences.minutes == 15 && m.preferences.theme == .system && !m.preferences.options.goal && m.preferences.hotKey == HotKey(),"settings reset")
+        try verify(m.sessions.count == 3 && m.live != nil && m.tags == [tag],"settings reset keeps history and the timer")
+        m.resetSessions(tags:false)
+        m.flush()
+        try verify(m.sessions.isEmpty && m.live == nil && m.tags == [tag] && !m.canUndo && m.warning == nil,"session reset keeps tags")
+        let copies = try FileManager.default.contentsOfDirectory(at:m.backupFolder,includingPropertiesForKeys:nil).filter { $0.lastPathComponent.hasPrefix("BeforeReset-") }
+        try verify(copies.count == 1,"reset saves a copy next to the backups")
+        let again = Model(testDirectory:path.appendingPathComponent("after-"+UUID().uuidString))
+        again.preferences.backup = false
+        try again.restore(copies[0])
+        try verify(again.sessions.count == 3 && again.recovery == nil && again.live == nil,"copy includes the session that was running")
+        again.preferences.folder = "/dev/null/unplugged"
+        again.preferences.options.automaticProject = tag.id
+        again.resetSessions(tags:true)
+        try verify(again.sessions.isEmpty && again.tags.isEmpty && again.warning == nil && again.preferences.options.automaticProject == "none","full reset works without the backup drive")
+        again.begin(Date(),project:nil)
+        try verify(again.live != nil,"timer works after a reset")
+    }
+
+    static func checkBars() throws {
+        var cal = Calendar(identifier:.gregorian)
+        cal.timeZone = TimeZone(identifier:"Europe/Prague")!
+        cal.firstWeekday = 2
+        let now = cal.date(from:DateComponents(year:2026,month:12,day:22,hour:20))!
+        let rows = (0..<800).map { i -> Session in
+            let start = Clock.shift(cal.startOfDay(for:now),by:-i,calendar:cal).addingTimeInterval(36000)
+            return Session(start,start.addingTimeInterval(3600))
+        }
+        func report(_ period: ReportPeriod,_ filter: TagFilter = .all) -> Report {
+            Report(rows,filter:filter,period:period,now:now,from:now,to:now,calendar:cal)
+        }
+        for (period,unit,count) in [(ReportPeriod.week,Calendar.Component.day,7),(.month,.day,30),(.halfYear,.weekOfYear,26),(.year,.month,12),(.all,.month,27),(.custom,.day,1)] {
+            let r = report(period)
+            try verify(r.unit == unit && r.bars.count == count,"bars \(period) \(r.bars.count)")
+            let joined = zip(r.bars,r.bars.dropFirst()).allSatisfy { Clock.shift($0.last,by:1,calendar:cal) == $1.id }
+            try verify(joined && r.bars.first?.id == r.days.first?.id && r.bars.last?.last == r.days.last?.id &&
+                       r.bars.reduce(0) { $0+$1.seconds } == r.total,"bars cover the period \(period)")
+        }
+        let first = SessionTag(name:"1",rgb:1), second = SessionTag(name:"2",rgb:2)
+        var x = rows[0], y = rows[1], z = rows[2]
+        x.tags = [first,second]; y.tags = [second]; z.tags = [first]
+        let split = Report([x,y,z],filter:.tag(second.id),period:.week,now:now,from:now,to:now,calendar:cal)
+        try verify(split.projects.count == 2 && split.projects.reduce(0) { $0+$1.seconds } == split.total && split.total == 7200,"projects follow the tag filter")
+        let many = (0..<10000).map { i -> Session in
+            var s = Session(now.addingTimeInterval(-Double(i)*9000-4000),now.addingTimeInterval(-Double(i)*9000))
+            s.tags = [i%2 == 0 ? first : second]
+            return s
+        }
+        let clock = ContinuousClock()
+        let time = (0..<5).map { _ in clock.measure { _ = Report(many,filter:.all,period:.all,now:now,from:now,to:now,calendar:cal) } }.min()!
+        print("     summary of 10000 sessions",time)
+        try verify(time < .milliseconds(500),"summary of a large history")
     }
 }

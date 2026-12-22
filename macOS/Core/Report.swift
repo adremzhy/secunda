@@ -52,6 +52,13 @@ struct ProjectTotal: Identifiable {
     var seconds: TimeInterval
 }
 
+// One bar of the summary chart: a day, a week or a month, cut to the selected period.
+struct ReportBar: Identifiable, Equatable {
+    let id: Date
+    var last: Date
+    var seconds: TimeInterval
+}
+
 struct ReportRow: Identifiable {
     let session: Session
     let start: Date
@@ -63,6 +70,8 @@ struct Report {
     let rows: [ReportRow]
     let projects: [ProjectTotal]
     let days: [ActivityBar]
+    let bars: [ReportBar]
+    let unit: Calendar.Component
     let total: TimeInterval
     let activeDays: Int
     var average: TimeInterval { activeDays > 0 ? total / Double(activeDays) : 0 }
@@ -78,13 +87,12 @@ struct Report {
             let end = min(bounds.upperBound,session.end ?? now)
             guard end > start else { continue }
             let duration = end.timeIntervalSince(start)
-            // The project chart always partitions the entire selected period.
+            guard filter.includes(session) else { continue }
+            // Every session counts once, so the projects always add up to the total.
             let tag = session.project
             groups[tag?.id,default:ProjectTotal(tag:tag,seconds:0)].seconds += duration
-            if filter.includes(session) {
-                matches.append(ReportRow(session:session,start:start,seconds:duration))
-                history.add(start:start,end:end)
-            }
+            matches.append(ReportRow(session:session,start:start,seconds:duration))
+            history.add(start:start,end:end)
         }
         projects = groups.values.sorted {
             if $0.seconds != $1.seconds { return $0.seconds > $1.seconds }
@@ -95,6 +103,8 @@ struct Report {
         activeDays = history.totals.count
         guard let earliest = history.totals.keys.min(), let latest = history.totals.keys.max() else {
             days = []
+            bars = []
+            unit = .day
             return
         }
         let start = period == .all ? earliest : bounds.lowerBound
@@ -109,5 +119,18 @@ struct Report {
             let date = Clock.shift(start,by:offset,calendar:calendar)
             return ActivityBar(id:date,seconds:history[date])
         }
+        // Keep the whole period in view: up to a month by day, up to half a year by week.
+        unit = days.count <= 31 ? .day : days.count <= 186 ? .weekOfYear : .month
+        var grouped: [ReportBar] = []
+        var next = Date.distantPast
+        for day in days {
+            if day.id >= next {
+                grouped.append(ReportBar(id:day.id,last:day.id,seconds:0))
+                next = calendar.dateInterval(of:unit,for:day.id)?.end ?? Clock.shift(day.id,by:1,calendar:calendar)
+            }
+            grouped[grouped.count-1].last = day.id
+            grouped[grouped.count-1].seconds += day.seconds
+        }
+        bars = grouped
     }
 }

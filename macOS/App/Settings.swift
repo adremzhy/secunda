@@ -5,6 +5,9 @@ struct PreferencesView: View {
     @Environment(\.colorScheme) var scheme
     @Environment(\.dismiss) var dismiss
     @State private var presentingAbout = false
+    @State private var managingTags = false
+    @State private var resettingSessions = false
+    @State private var resettingSettings = false
     var body: some View {
         VStack {
             HStack {
@@ -48,6 +51,11 @@ struct PreferencesView: View {
                         Stepper(model.language.units(Double(model.preferences.options.minutes*60)),value:$model.preferences.options.minutes,in:5...1440,step:5)
                     }
                     Toggle(model.language("Показывать проекты на большом виджете"),isOn:$model.preferences.options.showProjects)
+                }
+                Section(model.language("Теги")) {
+                    LabeledContent(model.language("Тегов:")+" \(model.tags.count)") {
+                        Button(model.language("Управление тегами…")) { managingTags = true }
+                    }
                 }
                 Section(model.language("Автоматический запуск таймера")) {
                     Toggle(model.language("При входе в macOS"),isOn:Binding(get:{ model.preferences.options.onLogin && model.login },set:{ value in
@@ -99,6 +107,18 @@ struct PreferencesView: View {
                     Text(model.backupStatus).foregroundStyle(.secondary).textSelection(.enabled)
                     Text(model.language("После сессии обновляется Latest.sqlite. Хранятся до 30 дневных и 12 месячных копий. У каждого Mac своя папка. Если история резко уменьшилась, прежняя копия остаётся в файле Kept. Для защиты от поломки диска выбери iCloud Drive или внешний диск.")).font(.caption).foregroundStyle(.secondary)
                 }
+                Section(model.language("Сброс")) {
+                    LabeledContent(model.language("Вся история сессий")) {
+                        Button(role:.destructive) { resettingSessions = true } label: {
+                            Text(model.language("Удалить все сессии…")).foregroundStyle(.red)
+                        }.disabled(model.sessions.isEmpty && model.tags.isEmpty)
+                    }
+                    LabeledContent(model.language("Настройки приложения")) {
+                        Button(role:.destructive) { resettingSettings = true } label: {
+                            Text(model.language("Сбросить настройки…")).foregroundStyle(.red)
+                        }
+                    }
+                }
                 Section {
                     Button { presentingAbout = true } label: { Label(model.language("О разработчике"),systemImage:"info.circle") }
                     UpdateCheck(language:model.language)
@@ -109,6 +129,18 @@ struct PreferencesView: View {
             .scrollContentBackground(.hidden)
         }.frame(width:540,height:610)
         .sheet(isPresented:$presentingAbout) { AboutView(model:model) }
+        .sheet(isPresented:$managingTags) { TagManager(model:model) }
+        .confirmationDialog(model.language("Удалить все сессии?")+" (\(model.sessions.count))",isPresented:$resettingSessions,titleVisibility:.visible) {
+            Button(model.language("Удалить сессии"),role:.destructive) { model.resetSessions(tags:false) }
+            if !model.tags.isEmpty {
+                Button(model.language("Удалить сессии и теги"),role:.destructive) { model.resetSessions(tags:true) }
+            }
+            Button(model.language("Отмена"),role:.cancel) {}
+        } message: { Text(model.language("Таймер остановится. Сначала сохранится копия BeforeReset, её можно вернуть через «Восстановить…». Отменить через ⌘Z нельзя.")) }
+        .confirmationDialog(model.language("Сбросить настройки?"),isPresented:$resettingSettings,titleVisibility:.visible) {
+            Button(model.language("Сбросить настройки"),role:.destructive) { model.resetSettings() }
+            Button(model.language("Отмена"),role:.cancel) {}
+        } message: { Text(model.language("Язык, оформление, таймер, сочетание клавиш и папка копий станут как при первом запуске, запуск при входе включится. Сессии, теги и готовые копии останутся.")) }
         .background(Palette(scheme,theme:model.preferences.theme).surface)
         .tint(Palette(scheme,theme:model.preferences.theme).accent)
         .environment(\.locale,model.language.locale)
@@ -143,7 +175,7 @@ struct EditView: View {
                     .textFieldStyle(.roundedBorder)
                     .accessibilityLabel(model.language("Название"))
             }
-            TagEditor(language:model.language,catalog:$catalog,selected:$row.tags,draft:$draft)
+            TagEditor(model:model,catalog:$catalog,selected:$row.tags,draft:$draft)
             VStack(alignment:.leading,spacing:6) {
                 Text(model.language("Заметки"))
                 TextEditor(text:Binding(get:{ row.notes ?? "" },set:{ row.notes = $0 }))
@@ -156,7 +188,7 @@ struct EditView: View {
             if !message.isEmpty { Text(model.language(message)).foregroundStyle(.orange) }
             HStack {
                 if model.sessions.contains(where:{$0.id == row.id}) {
-                    Button(model.language("Удалить"),role:.destructive) { confirm = true }
+                    Button(role:.destructive) { confirm = true } label: { Text(model.language("Удалить")).foregroundStyle(.red) }
                         .confirmationDialog(model.language("Удалить сессию?"),isPresented:$confirm) {
                             Button(model.language("Удалить"),role:.destructive) { model.remove(row.id); dismiss() }
                             Button(model.language("Отмена"),role:.cancel) {}
@@ -181,129 +213,6 @@ struct EditView: View {
             DatePicker(model.language(label),selection:value,displayedComponents:[.date,.hourAndMinute])
                 .labelsHidden()
         }.frame(maxWidth:.infinity,alignment:.leading)
-    }
-}
-
-struct TagEditor: View {
-    let language: AppLanguage
-    @Binding var catalog: [SessionTag]
-    @Binding var selected: [SessionTag]?
-    @Binding var draft: SessionTag?
-    var batch = false
-    private let colors = [0xef5150,0xff9200,0xf5c100,0x55bc38,0x00aa98,0x368aff,0x9154ec,0xf158a4]
-    private var chosen: [SessionTag] { selected ?? [] }
-    private var remaining: [SessionTag] { catalog.filter { tag in !chosen.contains(where:{ $0.id == tag.id }) } }
-
-    var body: some View {
-        VStack(alignment:.leading,spacing:7) {
-            HStack {
-                Text(language("Теги"))
-                Spacer()
-                if !batch && !chosen.isEmpty {
-                    Label(language("Основной проект"),systemImage:"star.fill").font(.caption).foregroundStyle(.secondary)
-                }
-            }
-            HStack(spacing:8) {
-                if !chosen.isEmpty {
-                    ScrollView(.horizontal,showsIndicators:false) {
-                        HStack(spacing:6) {
-                            ForEach(chosen) { tag in chip(tag) }
-                        }.padding(.vertical,2)
-                    }.fixedSize(horizontal:false,vertical:true)
-                }
-                if remaining.isEmpty {
-                    Button { newTag() } label: { Label(language("Добавить тег"),systemImage:"plus") }
-                        .buttonStyle(.link).disabled(draft != nil)
-                } else {
-                    Menu {
-                        ForEach(remaining) { tag in
-                            Button { selected = chosen + [tag] } label: {
-                                Label { Text(tag.name) } icon: { Circle().fill(Color(rgb:tag.rgb)).frame(width:10,height:10) }
-                            }
-                        }
-                        Divider()
-                        Button(language("Новый тег")) { newTag() }
-                    } label: { Label(language("Добавить тег"),systemImage:"plus") }
-                        .menuStyle(.borderlessButton).fixedSize().disabled(draft != nil)
-                }
-            }
-            if let tag = draft {
-                // AppKit can read a field once more while the form is disappearing.
-                form(Binding(get:{ draft ?? tag },set:{ value in
-                    if draft?.id == tag.id { draft = value }
-                }))
-            }
-        }
-    }
-
-    private func newTag() {
-        draft = SessionTag(name:"",rgb:colors[catalog.count % colors.count])
-    }
-
-    private func chip(_ tag: SessionTag) -> some View {
-        let color = Color(rgb:tag.rgb)
-        let primary = chosen.first?.id == tag.id
-        return HStack(spacing:5) {
-            if !batch { Button {
-                selected = [tag] + chosen.filter { $0.id != tag.id }
-            } label: {
-                Image(systemName:primary ? "star.fill" : "star").foregroundStyle(color)
-            }.help(language(primary ? "Основной проект" : "Сделать основным")) }
-            Button { draft = tag } label: { Text(tag.name).lineLimit(1).fontWeight(.medium) }
-                .help(language("Изменить тег")).disabled(draft != nil || batch)
-            Button {
-                let rest = chosen.filter { $0.id != tag.id }
-                selected = rest.isEmpty ? nil : rest
-            } label: { Image(systemName:"xmark").font(.caption) }.help(language("Убрать тег"))
-        }.buttonStyle(.plain).padding(.horizontal,10).padding(.vertical,6)
-            .background(color.opacity(0.17),in:Capsule())
-    }
-
-    private func form(_ value: Binding<SessionTag>) -> some View {
-        let tag = value.wrappedValue
-        let existing = catalog.firstIndex { $0.id == tag.id }
-        let duplicate = catalog.contains { $0.id != tag.id && $0.key == tag.key }
-        return VStack(alignment:.leading,spacing:8) {
-            HStack {
-                Text(language(existing == nil ? "Новый тег" : "Изменить тег во всех сессиях")).bold()
-                if duplicate { Text(language("Такой тег уже есть")).foregroundStyle(.red) }
-                Spacer()
-                Button { draft = nil } label: { Image(systemName:"xmark.circle.fill") }.buttonStyle(.plain)
-                    .help(language("Отмена"))
-            }
-            TextField(language("Название тега"),text:value.name).textFieldStyle(.roundedBorder)
-            HStack(spacing:10) {
-                ForEach(colors,id:\.self) { rgb in
-                    Button { value.rgb.wrappedValue = rgb } label: {
-                        Circle().fill(Color(rgb:rgb)).frame(width:21,height:21)
-                            .overlay {
-                                if tag.rgb == rgb {
-                                    Image(systemName:"checkmark").font(.caption.bold()).foregroundStyle(.white)
-                                    Circle().stroke(Color(rgb:rgb),lineWidth:1.5).padding(-3)
-                                }
-                            }
-                    }.buttonStyle(.plain).accessibilityLabel(String(format:"#%06X",rgb))
-                }
-                ColorPicker(language("Свой цвет"),selection:Binding(get:{ Color(rgb:tag.rgb) },set:{ color in
-                    guard let c = NSColor(color).usingColorSpace(.sRGB) else { return }
-                    func byte(_ component: CGFloat) -> Int { Int((min(1,max(0,component))*255).rounded()) }
-                    value.rgb.wrappedValue = byte(c.redComponent)<<16 | byte(c.greenComponent)<<8 | byte(c.blueComponent)
-                }),supportsOpacity:false).labelsHidden()
-                Spacer()
-                Button(language(existing == nil ? "Создать" : "Применить")) {
-                    var updated = tag
-                    updated.name = tag.name.trimmingCharacters(in:.whitespacesAndNewlines)
-                    if let existing {
-                        catalog[existing] = updated
-                        selected = chosen.map { $0.id == updated.id ? updated : $0 }
-                    } else {
-                        catalog.append(updated)
-                        selected = chosen + [updated]
-                    }
-                    draft = nil
-                }.disabled(tag.key.isEmpty || duplicate)
-            }
-        }.padding(12).background(.quaternary.opacity(0.5),in:RoundedRectangle(cornerRadius:12))
     }
 }
 

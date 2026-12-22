@@ -23,15 +23,7 @@ struct ProjectPicker: View {
             Text(lang(model.live == nil ? "Начать сессию" : "Назначить проект")).font(.title.bold())
             TextField(lang(creating ? "Название тега" : "Найти проект"),text:$query).textFieldStyle(.roundedBorder).controlSize(.large)
             if creating {
-                HStack {
-                    ForEach([0xef5150,0xff9200,0xf5c100,0x55bc38,0x00aa98,0x368aff,0x9154ec,0xf158a4],id:\.self) { color in
-                        Button { rgb = color } label: {
-                            Circle().fill(Color(rgb:color)).frame(width:24,height:24).overlay {
-                                if rgb == color { Image(systemName:"checkmark").foregroundStyle(.white) }
-                            }
-                        }.buttonStyle(.plain)
-                    }
-                }
+                TagColors(language:lang,rgb:$rgb)
                 if duplicate { Text(lang("Такой тег уже есть")).foregroundStyle(.red) }
                 Spacer()
             } else {

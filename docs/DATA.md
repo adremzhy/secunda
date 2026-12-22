@@ -8,6 +8,8 @@ Stop the timer and save a transfer file in Settings. Copy this SQLite file priva
 
 Automatic copies are Latest.sqlite, up to 30 daily and 12 monthly files. If the history drops to less than half of the previous copy, that copy is first saved as `Kept-<date>.sqlite`. Kept and Manual files are never removed automatically.
 
+Deleting all sessions in Settings first saves `BeforeReset-<date>.sqlite` next to the automatic copies, or in the application support directory when the backup folder is unavailable. Existing copies stay. Delete them by hand to remove the history completely.
+
 ## SQLite version 3
 
 The schema and validation logic are in [Store.swift](../macOS/Core/Store.swift). Files contain plain text, including titles and notes.
