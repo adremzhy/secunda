@@ -2,47 +2,6 @@ import AppKit
 import SwiftUI
 import WidgetKit
 import ServiceManagement
-import UniformTypeIdentifiers
-
-extension AppTheme {
-    var colorScheme: ColorScheme? {
-        switch self {
-        case .system: nil
-        case .light, .olive: .light
-        case .dark: .dark
-        }
-    }
-}
-
-enum StartMode: String, Codable { case none, last, ask }
-struct TimerOptions: Codable, Equatable {
-    var mode: StartMode = .none
-    var onLogin = false
-    var onWake = false
-    var onUnlock = false
-    var automaticProject = "last"
-    var goal = false
-    var minutes = 180
-    var showProjects = false
-}
-
-struct Preferences: Codable {
-    private var extra: TimerOptions?
-    var options: TimerOptions {
-        get { extra ?? TimerOptions() }
-        set { extra = newValue }
-    }
-    init() {}
-    var idle = true
-    var sleep = true
-    var minutes = 15
-    var menu = true
-    var streak = true
-    var desktop = false
-    var backup = true
-    var folder = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("CodeTime Backups").path
-    var theme: AppTheme = .system
-}
 
 @MainActor
 final class Model: ObservableObject {
@@ -68,20 +27,21 @@ final class Model: ObservableObject {
     @Published var about = false
     var showingReport = false
     @Published var reportRequest: SessionTag?
-    private var deletions: [[Session]] = []
-    var canUndoDeletion: Bool { !deletions.isEmpty && recovery == nil }
+    private enum Change {
+        case deleted([Session])
+        case edited([Session])
+    }
+    private var changes: [Change] = []
+    var canUndo: Bool { !changes.isEmpty && recovery == nil }
+    private func remember(_ change: Change) {
+        changes.append(change)
+        if changes.count > 30 { changes.removeFirst() }
+    }
     var reveal: (() -> Void)?
     @Published var warning: String?
-    @Published private var lastBackup: Date?
-    @Published private var backupError: String?
-    @Published private var saving = false
-    var backupStatus: String {
-        if saving { return language("Сохраняю…") }
-        if let backupError { return language("Ошибка копирования") + " — " + language(backupError) }
-        guard let lastBackup else { return language("Копий пока нет") }
-        let format = language == .ru ? "dd.MM.yyyy 'в' HH:mm:ss" : language == .es ? "d MMM yyyy HH:mm:ss" : "d MMM yyyy 'at' HH:mm:ss"
-        return language("Сохранено") + " " + language.date(lastBackup,format)
-    }
+    @Published private var backups: BackupState
+    var backupStatus: String { backups.text(language) }
+    @Published private(set) var offer: Archive.Copy?
     @Published var login = SMAppService.mainApp.status == .enabled
     @Published var today = Calendar.current.startOfDay(for:Date())
     @Published var recovery: Session?
@@ -89,10 +49,15 @@ final class Model: ObservableObject {
     @Published var selected: Date?
     @Published var month = Date()
     private let defaults: UserDefaults
-    private let queue = DispatchQueue(label:"local.codetime.backups",qos:.utility)
+    private let queue = BackupQueue()
     private let directory: URL
     private var store: Store?
     private var timer: Timer?
+    private var returnTimer: Timer?
+    // Set while the screen is locked. Typing a password does not count as coming back.
+    var locked = false
+    // Called once when someone is back at the Mac after an automatic pause.
+    var returned: ((Session) -> Void)?
     private var lastSave = Date.distantPast
     private let testing: Bool
     var changed: (() -> Void)?
@@ -148,21 +113,13 @@ final class Model: ObservableObject {
     init(testDirectory: URL? = nil) {
         testing = testDirectory != nil
         directory = testDirectory ?? URL.applicationSupportDirectory.appendingPathComponent("CodeTime")
-        defaults = testDirectory.flatMap { UserDefaults(suiteName:$0.lastPathComponent) } ?? .standard
+        defaults = testDirectory.flatMap { UserDefaults(suiteName:$0.appendingPathComponent("Settings").path) } ?? .standard
+        let upgraded = !testing && LegacySettings.adopt(defaults.persistentDomain(forName:LegacySettings.domain) ?? [:],into:defaults)
+        backups = BackupState(defaults)
         language = AppLanguage(rawValue:defaults.string(forKey:"language") ?? "") ?? (testing || defaults.data(forKey:"settings") != nil ? .ru : .preferred(Locale.preferredLanguages))
         if let data = defaults.data(forKey:"settings"), let p = try? JSONDecoder().decode(Preferences.self,from:data) { preferences = p }
         if let testDirectory { preferences.folder = testDirectory.appendingPathComponent("Backups").path }
-        lastBackup = defaults.object(forKey:"lastBackup") as? Date
-        backupError = defaults.string(forKey:"backupError")
-        if lastBackup == nil, backupError == nil, let legacy = defaults.string(forKey:"backupStatus") {
-            let formatter = DateFormatter()
-            formatter.locale = AppLanguage.ru.locale
-            formatter.dateFormat = "'Сохранено' dd.MM.yyyy 'в' HH:mm:ss"
-            lastBackup = formatter.date(from:legacy)
-            if legacy.hasPrefix("Ошибка копирования — ") {
-                backupError = String(legacy.dropFirst("Ошибка копирования — ".count))
-            }
-        }
+        let fresh = !FileManager.default.fileExists(atPath:database.path)
         do {
             let opened = try Store(database)
             try opened.check()
@@ -170,10 +127,19 @@ final class Model: ObservableObject {
             try reload()
             try recover()
         } catch { warning = error.localizedDescription }
+        if fresh { defaults.set(true,forKey:"offerRestore") }
+        // macOS ties login items to the old identifier too.
+        if upgraded, !login {
+            if preferences.options.onLogin { loginChange(true) }
+            else if warning == nil { warning = "CodeTime обновлён. Если нужен запуск при входе в macOS, включи его снова в настройках." }
+        }
     }
 
     private func recover() throws {
-        if var s = live {
+        if let s = live, s.checkpoint.timeIntervalSince(s.start) < 1 {
+            try store?.discardRunning(s.id)
+            try reload()
+        } else if var s = live {
             s.finish(at:s.checkpoint,reason:"recovered")
             try store?.save(s)
             recovery = s
@@ -200,6 +166,27 @@ final class Model: ObservableObject {
         }
         publish()
         schedule()
+        findBackup()
+    }
+
+    // A new database next to existing copies usually means a reinstall or a new Mac.
+    func findBackup() {
+        guard sessions.isEmpty, store != nil, defaults.bool(forKey:"offerRestore") else { return }
+        queue.find(in:URL(fileURLWithPath:preferences.folder,isDirectory:true),machine:.current) { [weak self] copy in
+            Task { @MainActor in
+                guard let self, self.sessions.isEmpty else { return }
+                self.offer = copy
+            }
+        }
+    }
+
+    func answerOffer(restore accepted: Bool) {
+        guard let copy = offer else { return }
+        if accepted {
+            do { try restore(copy.url) } catch { warning = error.localizedDescription; return }
+        }
+        defaults.set(false,forKey:"offerRestore")
+        offer = nil
     }
 
     private func schedule() {
@@ -217,6 +204,10 @@ final class Model: ObservableObject {
         sessions = try store.read()
         closedCache = nil
         clearReport()
+        if !sessions.isEmpty {
+            if offer != nil { offer = nil }
+            if defaults.bool(forKey:"offerRestore") { defaults.set(false,forKey:"offerRestore") }
+        }
     }
 
     func widgetSnapshot(now: Date) -> Snapshot {
@@ -294,7 +285,9 @@ final class Model: ObservableObject {
 
     var lastProject: SessionTag? { sessions.lazy.compactMap(\.project).first }
     func start(_ now: Date = Date()) {
-        guard live == nil, recovery == nil else { return }
+        guard live == nil else { return }
+        // The interrupted session needs an answer first. Never ignore the button silently.
+        guard recovery == nil else { reveal?(); return }
         let mode = preferences.options.mode
         if mode == .ask { choosing = true; reveal?(); return }
         begin(now,project:mode == .last ? lastProject : nil)
@@ -321,9 +314,21 @@ final class Model: ObservableObject {
     }
 
     func begin(_ now: Date = Date(), project: SessionTag?, creating: Bool = false) {
+        begin(now,tags:project.map { [$0] },creating:creating)
+    }
+
+    var canContinue: Bool { live == nil && recovery == nil }
+    // A new session with the same project and tags. Title and notes stay with the original.
+    func resume(_ session: Session? = nil, now: Date = Date()) {
+        guard live == nil else { return }
+        guard recovery == nil else { reveal?(); return }
+        begin(now,tags:(session ?? sessions.first)?.tags)
+    }
+
+    private func begin(_ now: Date, tags assigned: [SessionTag]?, creating: Bool = false) {
         guard live == nil, recovery == nil else { return }
         var session = Session(now)
-        if let project { session.tags = [project] }
+        session.tags = assigned
         lastSave = now
         commit({ try $0.save(session,catalog:creating ? tags + (session.tags ?? []) : nil) },copy:false)
         if live != nil { choosing = false }
@@ -332,18 +337,61 @@ final class Model: ObservableObject {
     func stop(_ now: Date = Date(), reason: String = "manual") {
         guard var s = live else { return }
         s.finish(at:now,reason:reason)
-        commit { try $0.save(s) }
+        // Under a second is a stray click or an automatic start nobody worked in.
+        if s.end!.timeIntervalSince(s.start) < 1 { commit({ try $0.discardRunning(s.id) },copy:false) }
+        else { commit { try $0.save(s) } }
     }
 
-    func check(now: Date = Date(), sleeping: Bool = false, idleOverride: Double? = nil) {
+    // The most recent automatic pause, while its idle time can still be counted.
+    func pausedSession(now: Date = Date()) -> Session? {
+        guard paused, recovery == nil, let s = sessions.first, let end = s.end,
+              now >= end, now.timeIntervalSince(end) < 12*3600 else { return nil }
+        return s
+    }
+
+    // Reopen the paused session, so the time away belongs to it and the timer goes on.
+    func countPause(now: Date = Date()) {
+        guard var s = pausedSession(now:now) else { return }
+        s.end = nil
+        s.checkpoint = now
+        s.reason = "manual"
+        lastSave = now
+        commit({ try $0.save(s) },copy:false)
+    }
+
+    private static func idleSeconds() -> Double {
+        CGEventSource.secondsSinceLastEventType(.combinedSessionState,eventType:CGEventType(rawValue:UInt32.max)!)
+    }
+
+    // Runs only between an automatic pause and the first activity after it.
+    private func watchForReturn() {
+        returnTimer?.invalidate()
+        guard !testing, preferences.notify else { return }
+        returnTimer = Timer.scheduledTimer(withTimeInterval:5,repeats:true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.checkReturn(idle:Self.idleSeconds()) }
+        }
+        returnTimer?.tolerance = 2
+    }
+
+    func checkReturn(idle: Double, now: Date = Date()) {
+        guard let s = pausedSession(now:now) else { returnTimer?.invalidate(); returnTimer = nil; return }
+        guard !locked, idle < 6 else { return }
+        returnTimer?.invalidate()
+        returnTimer = nil
+        returned?(s)
+    }
+
+    func check(now: Date = Date(), sleeping: Bool = false, locking: Bool = false, idleOverride: Double? = nil) {
         guard let s = live else { return }
-        let idle = idleOverride ?? CGEventSource.secondsSinceLastEventType(.combinedSessionState,eventType:CGEventType(rawValue:UInt32.max)!)
+        let idle = idleOverride ?? Self.idleSeconds()
         let limit: Double? = preferences.idle ? Double(preferences.minutes*60) : nil
-        if let pause = s.pauseDate(now:now,idle:idle,limit:limit,sleeping:sleeping && preferences.sleep) {
-            stop(pause,reason:sleeping ? "sleep" : "idle")
+        if let pause = s.pauseDate(now:now,idle:idle,limit:limit,sleeping:sleeping && preferences.sleep || locking && preferences.lock) {
+            // Stored as "sleep" so that older versions can still open the history.
+            stop(pause,reason:sleeping || locking ? "sleep" : "idle")
+            watchForReturn()
             return
         }
-        if sleeping || now.timeIntervalSince(lastSave) >= 29 {
+        if sleeping || locking || now.timeIntervalSince(lastSave) >= 29 {
             do {
                 try store?.checkpoint(now)
                 lastSave = now
@@ -364,8 +412,11 @@ final class Model: ObservableObject {
         if s.notes?.isEmpty == true { s.notes = nil }
         let unchangedTime = sessions.contains { $0.id == row.id && $0.start == row.start && $0.end == end }
         if !unchangedTime || s.reason == "recovered" { s.finish(at:end,reason:"manual") }
+        let prior = sessions.first { $0.id == s.id }
         try store.save(s,catalog:catalog)
         try reload()
+        if let prior, prior.reason != "recovered", prior.start != s.start || prior.end != s.end || prior.title != s.title
+            || prior.notes != s.notes || prior.tags?.map(\.id) != s.tags?.map(\.id) { remember(.edited([prior])) }
         if recovery?.id == s.id { recovery = nil }
         publish()
         changed?()
@@ -378,18 +429,21 @@ final class Model: ObservableObject {
         guard !rows.isEmpty, rows.count == ids.count else { return }
         commit { store in
             try store.batch(rows,deleting:true)
-            deletions.append(rows)
-            if deletions.count > 30 { deletions.removeFirst() }
+            remember(.deleted(rows))
             if let recovery, ids.contains(recovery.id) { self.recovery = nil }
         }
     }
 
-    func undoDeletion() {
-        guard canUndoDeletion, let rows = deletions.last else { return }
+    func undo() {
+        guard canUndo, let change = changes.last else { return }
         commit { store in
-            try store.batch(rows,inserting:true)
-            deletions.removeLast()
-            if let pending = rows.first(where:{ $0.reason == "recovered" }) { recovery = pending }
+            switch change {
+            case .deleted(let rows):
+                try store.batch(rows,inserting:true)
+                if let pending = rows.first(where:{ $0.reason == "recovered" }) { recovery = pending }
+            case .edited(let rows): try store.batch(rows)
+            }
+            changes.removeLast()
         }
     }
 
@@ -398,6 +452,7 @@ final class Model: ObservableObject {
         guard !rows.isEmpty, rows.count == ids.count, let store else { throw Problem("Проверь время сессии") }
         try store.batch(rows.map { patch.apply($0) },catalog:catalog)
         try reload()
+        remember(.edited(rows))
         publish()
         changed?()
         backup()
@@ -405,32 +460,19 @@ final class Model: ObservableObject {
 
     func backup(manual: Bool = false) {
         guard (preferences.backup || manual), store != nil, recovery == nil else { return }
-        let source = database
-        let folder = URL(fileURLWithPath:preferences.folder,isDirectory:true)
-        saving = true
-        queue.async { [weak self] in
-            let failure: String?
-            do {
-                try Archive.update(source:source,folder:folder)
-                if manual {
-                    try Store(source,readOnly:true).copy(to:folder.appendingPathComponent("Manual-\(Clock.date(Date(),"yyyyMMdd-HHmmss")).sqlite"))
-                }
-                failure = nil
-            } catch { failure = error.localizedDescription }
+        backups.saving = true
+        queue.save(database,root:URL(fileURLWithPath:preferences.folder,isDirectory:true),machine:.current,manual:manual) { [weak self] failure in
             let completed = Date()
             Task { @MainActor in
                 guard let self else { return }
-                self.saving = false
-                self.backupError = failure
-                self.defaults.set(failure,forKey:"backupError")
-                if failure == nil {
-                    self.lastBackup = completed
-                    self.defaults.set(completed,forKey:"lastBackup")
-                }
+                self.backups.finish(failure,at:completed,defaults:self.defaults)
             }
         }
     }
-    func flush() { queue.sync {} }
+    var backupFolder: URL {
+        Archive.folder(in:URL(fileURLWithPath:preferences.folder,isDirectory:true),name:Machine.current.name,id:Machine.current.id)
+    }
+    func flush() { queue.flush() }
 
     func restore(_ source: URL) throws {
         guard live == nil else { throw Problem("Сначала останови таймер.") }
@@ -453,7 +495,7 @@ final class Model: ObservableObject {
             try fm.moveItem(at:candidate,to:database)
             store = try Store(database)
         }
-        deletions.removeAll()
+        changes.removeAll()
         recovery = nil
         try reload()
         if !["last","none"].contains(preferences.options.automaticProject),
@@ -470,53 +512,5 @@ final class Model: ObservableObject {
         guard let store else { throw Problem("База недоступна") }
         flush()
         try store.copy(to:url)
-    }
-
-    func chooseTransfer() {
-        let panel = NSSavePanel()
-        panel.nameFieldStringValue = "CodeTime-"+Clock.date(Date(),"yyyyMMdd-HHmmss")+".sqlite"
-        if panel.runModal() == .OK, let url = panel.url {
-            do { try transfer(to:url) } catch { warning = error.localizedDescription }
-        }
-    }
-
-    func chooseFolder() {
-        let panel = NSOpenPanel()
-        panel.canChooseDirectories = true
-        panel.canChooseFiles = false
-        panel.canCreateDirectories = true
-        panel.prompt = language("Выбрать")
-        if panel.runModal() == .OK, let url = panel.url {
-            preferences.folder = url.appendingPathComponent("CodeTime Backups").path
-        }
-    }
-
-    func chooseRestore() {
-        let panel = NSOpenPanel()
-        panel.prompt = language("Восстановить")
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        do {
-            let count = try Store(url,readOnly:true).read().count
-            let alert = NSAlert()
-            alert.messageText = language("Заменить текущую историю?")
-            alert.informativeText = language == .ru
-                ? "Сессий в копии — \(count). Старая база сохранится в папке приложения."
-                : language == .es ? "Sesiones en la copia: \(count). Se guardará la base actual en la carpeta de la aplicación."
-                : "This backup contains \(count) \(count == 1 ? "session" : "sessions"). The current database will be saved in the app’s data folder."
-            alert.addButton(withTitle:language("Отмена"))
-            alert.addButton(withTitle:language("Восстановить"))
-            if alert.runModal() == .alertSecondButtonReturn { try restore(url) }
-        } catch { warning = error.localizedDescription }
-    }
-
-    func export(json: Bool) {
-        let panel = NSSavePanel()
-        panel.prompt = language("Сохранить")
-        panel.nameFieldStringValue = json ? "CodeTime.json" : "CodeTime.csv"
-        panel.allowedContentTypes = [json ? .json : .commaSeparatedText]
-        if panel.runModal() == .OK, let url = panel.url {
-            do { try Archive.export(sessions,json:json).write(to:url,options:.atomic) }
-            catch { warning = error.localizedDescription }
-        }
     }
 }

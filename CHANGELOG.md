@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.6
+
+New
+
+- Start and stop from any app with ⌃⌥⌘T. Change or turn off the shortcut in Settings.
+- Small widget with today's time and one button.
+- A reminder when you return after an automatic pause. Continue, or count the time away.
+- Continue a past session with the same project and tags from its context menu.
+- Optional pause when the screen locks.
+- ⌘Z also reverts session edits and group edits.
+- Quitting asks first while the timer is running.
+- A new installation offers to restore the newest backup it finds.
+
+Fixed
+
+- Every Mac writes backups to its own folder. When a history suddenly shrinks, the previous copy is set aside instead of being replaced.
+- Starting from the widget after a crash opens the window that needs an answer.
+- Statistics stay complete in time zones where the clocks change at midnight, such as Chile, Cuba, Egypt and Lebanon.
+- Settings from other versions load one by one, so a new setting never resets the others.
+- Automatic starts nobody used no longer leave empty sessions. An empty session that shares its start time with another no longer blocks the history.
+- A history created by a newer version is left untouched.
+- Restoring 10,000 sessions takes about 0.1 s instead of 2.3 s.
+
+Changed
+
+- The bundle identifier is now `io.github.adremzhy.CodeTime`. History and settings carry over. Add the widgets again, and turn on opening at login again if you use it.
+- Released under the MIT License.
+
 ## 1.5
 
 - Added a rolling three-month calendar with clickable dates and month headings. Year view adapts to the available space.

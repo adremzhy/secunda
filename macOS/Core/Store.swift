@@ -11,6 +11,9 @@ final class Store {
     private var db: OpaquePointer?
     private var hasTags = false
     private var hasDetails = false
+    // Restores and group edits run the same few statements thousands of times.
+    private var prepared: [String:OpaquePointer] = [:]
+    static let schema: Int32 = 3
     let url: URL
 
     init(_ url: URL, readOnly: Bool = false) throws {
@@ -26,6 +29,14 @@ final class Store {
         }
         sqlite3_busy_timeout(db,2000)
         try sql("PRAGMA trusted_schema=OFF; PRAGMA foreign_keys=ON")
+        let version = try statement("PRAGMA user_version")
+        guard sqlite3_step(version) == SQLITE_ROW else { sqlite3_finalize(version); throw failure() }
+        let current = sqlite3_column_int(version,0)
+        sqlite3_finalize(version)
+        guard current <= Self.schema else {
+            throw Problem("База создана более новой версией CodeTime. Обнови приложение.")
+        }
+        hasTags = current >= 3
         if !readOnly {
             try sql("""
                 PRAGMA synchronous=FULL;
@@ -44,10 +55,6 @@ final class Store {
         }
         sqlite3_finalize(info)
         hasDetails = names.contains("title") && names.contains("notes")
-        let version = try statement("PRAGMA user_version")
-        guard sqlite3_step(version) == SQLITE_ROW else { sqlite3_finalize(version); throw failure() }
-        hasTags = sqlite3_column_int(version,0) >= 3
-        sqlite3_finalize(version)
         if !readOnly && !hasTags {
             try sql("BEGIN IMMEDIATE")
             do {
@@ -72,7 +79,10 @@ final class Store {
         }
     }
 
-    deinit { sqlite3_close(db) }
+    deinit {
+        prepared.values.forEach { sqlite3_finalize($0) }
+        sqlite3_close(db)
+    }
 
     private func failure() -> Problem { Problem("SQLite — " + String(cString:sqlite3_errmsg(db))) }
 
@@ -84,6 +94,24 @@ final class Store {
         var p: OpaquePointer?
         guard sqlite3_prepare_v2(db,query,-1,&p,nil) == SQLITE_OK, let p else { throw failure() }
         return p
+    }
+
+    private func cached(_ query: String) throws -> OpaquePointer {
+        if let p = prepared[query] {
+            sqlite3_reset(p)
+            sqlite3_clear_bindings(p)
+            return p
+        }
+        let p = try statement(query)
+        prepared[query] = p
+        return p
+    }
+
+    func count() throws -> Int {
+        let p = try statement("SELECT count(*) FROM sessions")
+        defer { sqlite3_finalize(p) }
+        guard sqlite3_step(p) == SQLITE_ROW else { throw failure() }
+        return Int(sqlite3_column_int64(p,0))
     }
 
     func catalog() throws -> [SessionTag] {
@@ -131,7 +159,7 @@ final class Store {
         var links = try assignments()
         // Old backups remain readable without altering the original file.
         let details = hasDetails ? "title,notes" : "NULL,NULL"
-        let p = try statement("SELECT id,start,end,checkpoint,reason,\(details) FROM sessions ORDER BY start DESC")
+        let p = try statement("SELECT id,start,end,checkpoint,reason,\(details) FROM sessions ORDER BY start DESC,end IS NULL DESC,end DESC")
         defer { sqlite3_finalize(p) }
         var result: [Session] = []
         var previous = Date.distantFuture
@@ -192,14 +220,18 @@ final class Store {
 
     private func write(_ s: Session) throws {
         guard UUID(uuidString:s.id) != nil, s.checkpoint >= s.start, (s.end ?? s.start) >= s.start else { throw Problem("Проверь время сессии") }
-        let p = try statement("""
+        // Stored sessions never overlap, so the last one that starts before the new end also ends last.
+        // Checking that single row keeps every write an index lookup.
+        let p = try cached("""
             INSERT INTO sessions(id,start,end,checkpoint,reason,title,notes)
             SELECT ?1,?2,?3,?4,?5,?6,?7 WHERE NOT EXISTS(
-                SELECT 1 FROM sessions WHERE id<>?1 AND (end IS NULL OR end>?2) AND (?3 IS NULL OR start<?3))
+                SELECT 1 FROM (SELECT end FROM sessions WHERE id<>?1 AND start<coalesce(?3,9e999)
+                    ORDER BY start DESC,end IS NULL DESC,end DESC LIMIT 1)
+                WHERE end IS NULL OR end>?2)
             ON CONFLICT(id) DO UPDATE SET start=excluded.start,end=excluded.end,
             checkpoint=excluded.checkpoint,reason=excluded.reason,title=excluded.title,notes=excluded.notes
             """)
-        defer { sqlite3_finalize(p) }
+        defer { sqlite3_reset(p) }
         let copy = unsafeBitCast(-1,to:sqlite3_destructor_type.self)
         sqlite3_bind_text(p,1,s.id,-1,copy)
         sqlite3_bind_double(p,2,s.start.timeIntervalSince1970)
@@ -215,13 +247,13 @@ final class Store {
 
     private func replaceTags(_ s:Session) throws {
         let copy = unsafeBitCast(-1,to:sqlite3_destructor_type.self)
-        let clear = try statement("DELETE FROM session_tags WHERE session_id=?")
-        defer { sqlite3_finalize(clear) }
+        let clear = try cached("DELETE FROM session_tags WHERE session_id=?")
+        defer { sqlite3_reset(clear) }
         sqlite3_bind_text(clear,1,s.id,-1,copy)
         guard sqlite3_step(clear) == SQLITE_DONE else { throw failure() }
         guard let tags = s.tags else { return }
-        let link = try statement("INSERT INTO session_tags(session_id,tag_id,position) VALUES(?,?,?)")
-        defer { sqlite3_finalize(link) }
+        let link = try cached("INSERT INTO session_tags(session_id,tag_id,position) VALUES(?,?,?)")
+        defer { sqlite3_reset(link) }
         for (index,tag) in tags.enumerated() {
             sqlite3_reset(link)
             sqlite3_bind_text(link,1,s.id,-1,copy)
@@ -281,11 +313,19 @@ final class Store {
         guard sqlite3_step(p) == SQLITE_DONE else { throw failure() }
     }
 
-    func check() throws {
+    // A start that was stopped straight away leaves no session behind.
+    func discardRunning(_ id: String) throws {
+        let p = try statement("DELETE FROM sessions WHERE id=? AND end IS NULL")
+        defer { sqlite3_finalize(p) }
+        sqlite3_bind_text(p,1,id,-1,unsafeBitCast(-1,to:sqlite3_destructor_type.self))
+        guard sqlite3_step(p) == SQLITE_DONE else { throw failure() }
+    }
+
+    @discardableResult func check() throws -> [Session] {
         let p = try statement("PRAGMA quick_check")
         defer { sqlite3_finalize(p) }
         guard sqlite3_step(p) == SQLITE_ROW,let text = sqlite3_column_text(p,0),String(cString:text)=="ok" else { throw Problem("Копия повреждена") }
-        _ = try read()
+        return try read()
     }
 
     func copy(to destination: URL) throws {
@@ -308,8 +348,7 @@ final class Store {
 
     func restore(from backup: URL) throws {
         let input = try Store(backup,readOnly:true)
-        try input.check()
-        let rows = try input.read()
+        let rows = try input.check()
         guard rows.allSatisfy({ ($0.end ?? $0.checkpoint) <= Date() }) else { throw Problem("В копии есть будущие даты.") }
         try sql("BEGIN IMMEDIATE")
         do {
@@ -322,11 +361,52 @@ final class Store {
 }
 
 enum Archive {
+    // Every Mac writes to its own folder, so computers sharing iCloud Drive keep separate copies.
+    static func folder(in root: URL, name: String, id: String) -> URL {
+        let suffix = "-" + id
+        let known = (try? FileManager.default.contentsOfDirectory(at:root,includingPropertiesForKeys:nil)) ?? []
+        if let match = known.first(where:{ $0.lastPathComponent.hasSuffix(suffix) && $0.hasDirectoryPath }) { return match }
+        let safe = name.components(separatedBy:CharacterSet(charactersIn:"/:\\").union(.controlCharacters)).joined(separator:" ")
+            .trimmingCharacters(in:CharacterSet(charactersIn:". "))
+        return root.appendingPathComponent((safe.isEmpty ? "Mac" : safe)+suffix,isDirectory:true)
+    }
+
+    // Offered when the app starts with a new database. This Mac's copies come first.
+    static func newest(in root: URL, own: URL) -> Copy? {
+        let fm = FileManager.default
+        func best(_ folder: URL) -> Copy? {
+            let files = (try? fm.contentsOfDirectory(at:folder,includingPropertiesForKeys:[.contentModificationDateKey])) ?? []
+            return files.filter { $0.pathExtension == "sqlite" && !$0.lastPathComponent.hasPrefix(".") }.compactMap { url in
+                guard let count = try? Store(url,readOnly:true).count(), count > 0 else { return nil }
+                let date = (try? url.resourceValues(forKeys:[.contentModificationDateKey]))?.contentModificationDate
+                return Copy(url:url,count:count,date:date ?? .distantPast)
+            }.max { $0.date < $1.date }
+        }
+        if let copy = best(own) ?? best(root) { return copy }
+        let others = (try? fm.contentsOfDirectory(at:root,includingPropertiesForKeys:[.isDirectoryKey])) ?? []
+        return others.filter { $0.hasDirectoryPath && $0.lastPathComponent != own.lastPathComponent }
+            .compactMap(best).max { $0.date < $1.date }
+    }
+
+    struct Copy: Equatable, Sendable {
+        let url: URL
+        let count: Int
+        let date: Date
+    }
+
+    // Rotation would replace a full history with a nearly empty one within minutes.
+    // Set the previous copy aside first. Rotation never touches Kept files.
+    static func shrank(from old: Int, to new: Int) -> Bool { old >= 5 && new * 2 < old }
+
     static func update(source: URL, folder: URL, now: Date = Date()) throws {
         let fm = FileManager.default
         try fm.createDirectory(at:folder,withIntermediateDirectories:true)
         let store = try Store(source,readOnly:true)
         let latest = folder.appendingPathComponent("Latest.sqlite")
+        if let prior = try? Store(latest,readOnly:true).count(), shrank(from:prior,to:try store.count()) {
+            let kept = folder.appendingPathComponent("Kept-\(Clock.date(now,"yyyyMMdd-HHmmss")).sqlite")
+            if !fm.fileExists(atPath:kept.path) { try fm.copyItem(at:latest,to:kept) }
+        }
         try store.copy(to:latest)
         let files = try fm.contentsOfDirectory(at:folder,includingPropertiesForKeys:nil)
         for (format,count) in [("yyyy-MM-dd",30),("yyyy-MM",12)] {

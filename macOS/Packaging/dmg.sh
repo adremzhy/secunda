@@ -5,11 +5,11 @@ export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Develope
 mkdir -p .build dist
 if [[ "${1:-}" != "--skip-build" ]]; then
     xcodebuild -project macOS/CodeTime.xcodeproj -scheme CodeTime -configuration Release \
-        -derivedDataPath .build/Derived10 'ARCHS=arm64 x86_64' ONLY_ACTIVE_ARCH=NO \
+        -derivedDataPath .build/Derived 'ARCHS=arm64 x86_64' ONLY_ACTIVE_ARCH=NO \
         'EXCLUDED_ARCHS=' CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
         GCC_GENERATE_DEBUGGING_SYMBOLS=NO SWIFT_SERIALIZE_DEBUGGING_OPTIONS=NO REGISTER_EXECUTION_POLICY_EXCEPTION=NO build
 fi
-app="$PWD/.build/Derived10/Build/Products/Release/CodeTime.app"
+app="$PWD/.build/Derived/Build/Products/Release/CodeTime.app"
 version=$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")
 image="$PWD/dist/CodeTime-$version-Universal.dmg"
 if [[ -e "$image" ]]; then

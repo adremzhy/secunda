@@ -9,6 +9,7 @@ struct Check {
         print("PASS",label)
     }
     static func main() throws {
+        setvbuf(stdout,nil,_IOLBF,0)
         let path = URL.temporaryDirectory.appendingPathComponent("CodeTimeTest-"+UUID().uuidString)
         defer { try? FileManager.default.removeItem(at:path) }
         let m = Model(testDirectory:path)
@@ -213,7 +214,7 @@ struct Check {
         try verify(decoded?.count==rows.count && String(decoding:csv,as:UTF8.self).components(separatedBy:"\r\n").count == rows.count+2,"JSON and CSV")
         reopened.backup(manual:true)
         reopened.flush()
-        let folder = path.appendingPathComponent("Backups")
+        let folder = reopened.backupFolder
         let latest = folder.appendingPathComponent("Latest.sqlite")
         let saved = try Store(latest,readOnly:true).read()
         try verify(saved==rows,"SQLite snapshot")
@@ -242,6 +243,11 @@ struct Check {
         try verify(damaged.sessions==rows,"recover damaged database")
         try checkProjects(path.appendingPathComponent("projects-"+UUID().uuidString),calendar:calendar,midnight:january)
         try checkBatch(path.appendingPathComponent("group-"+UUID().uuidString),now:t)
+        try checkClockChanges()
+        try checkPauses(path.appendingPathComponent("pause-"+UUID().uuidString),now:t)
+        try checkSettings(path)
+        try checkBackups(path)
+        try checkStore(path)
         print(count,"checks passed")
     }
 
@@ -336,15 +342,22 @@ struct Check {
         m.delete(selection.ids)
         try verify(m.report(filter:.all,period:.all,now:tickBefore,from:now,to:now).total == 600 &&
                    m.todaySeconds(at:tickBefore) == 600,"deletion invalidates same-minute reports and summaries")
-        try verify(m.sessions.count == 2 && m.canUndoDeletion,"group deletion")
-        m.undoDeletion()
-        try verify(m.sessions == expected && !m.canUndoDeletion,"single undo restores group and metadata")
+        try verify(m.sessions.count == 2 && m.canUndo,"group deletion")
+        m.undo()
+        try verify(m.sessions == expected && m.canUndo,"single undo restores group and metadata")
+        m.undo()
+        try verify(m.sessions == orig && !m.canUndo,"second undo reverts the group edit")
+        var retitled = orig[2]
+        retitled.title = "Renamed"
+        try m.saveEdit(retitled)
+        m.undo()
+        try verify(m.sessions == orig && !m.canUndo,"undo a single edit")
         m.remove(order[0])
-        var conflict = expected[0]
+        var conflict = orig[0]
         conflict.id = UUID().uuidString
         try m.saveEdit(conflict)
-        m.undoDeletion()
-        try verify(m.canUndoDeletion && m.warning != nil && m.sessions.first?.id == conflict.id,"undo cannot overwrite new session")
+        m.undo()
+        try verify(m.canUndo && m.warning != nil && m.sessions.first?.id == conflict.id,"undo cannot overwrite new session")
         let portable = path.appendingPathComponent("transfer.sqlite")
         try m.transfer(to:portable)
         let copy = Model(testDirectory:path.appendingPathComponent("other-"+UUID().uuidString))
@@ -454,11 +467,192 @@ struct Check {
         updated.backup(manual:true)
         updated.flush()
         let copy = Model(testDirectory:path.appendingPathComponent("restored-"+UUID().uuidString))
-        try copy.restore(path.appendingPathComponent("Backups/Latest.sqlite"))
+        try copy.restore(updated.backupFolder.appendingPathComponent("Latest.sqlite"))
         try verify(copy.tags == updated.tags && copy.sessions == updated.sessions,"restore catalog, colors and ordered links")
         copy.remove(first.id)
         try verify(copy.sessions.count == 3 && copy.tags.count == 3,"deletion keeps reusable tags")
         let running = Report([Session(midnight)],filter:.all,period:.all,now:midnight.addingTimeInterval(30),from:midnight,to:midnight,calendar:calendar)
         try verify(running.total == 30 && running.activeDays == 1,"live time in report")
+    }
+
+    // Midnight does not exist on these days. The clocks jump from 00:00 to 01:00.
+    static func checkClockChanges() throws {
+        for (zone,month,day) in [("America/Santiago",9,6),("Africa/Cairo",4,24),("America/Havana",3,8),("Asia/Beirut",3,29)] {
+            var cal = Calendar(identifier:.gregorian)
+            cal.timeZone = TimeZone(identifier:zone)!
+            let noon = cal.date(from:DateComponents(year:2026,month:month,day:day,hour:12))!
+            try verify(cal.component(.hour,from:cal.startOfDay(for:noon)) == 1,"\(zone) skips midnight")
+            for offset in [0,3] {
+                let now = cal.date(byAdding:.day,value:offset,to:noon.addingTimeInterval(7200))!
+                let rows = (0..<7).map { i in
+                    let start = cal.date(byAdding:.day,value:-i,to:now.addingTimeInterval(-7200))!
+                    return Session(start,start.addingTimeInterval(3600))
+                }
+                let h = History(rows,now:now,calendar:cal)
+                try verify(h.recent(7).reduce(0) { $0+h[$1] } == 7*3600 && h.streak == 7 && h.recent(31).count == Set(h.recent(31)).count,
+                           "\(zone) week and streak \(offset) days after the change")
+                let report = Report(rows,filter:.all,period:.week,now:now,from:now,to:now,calendar:cal)
+                try verify(report.days.count == 7 && report.days.last?.id == h.today && report.days.allSatisfy { $0.seconds == 3600 },
+                           "\(zone) weekly report \(offset) days after the change")
+            }
+        }
+    }
+
+    static func checkPauses(_ path: URL, now t: Date) throws {
+        let m = Model(testDirectory:path)
+        m.preferences.backup = false
+        let a = SessionTag(name:"libft",rgb:0x5447cc), b = SessionTag(name:"42",rgb:0xff0022)
+        m.preferences.options.onWake = true
+        m.automatic(.wake,now:t)
+        m.check(now:t.addingTimeInterval(900),idleOverride:8000)
+        try verify(m.sessions.isEmpty && m.live == nil && m.warning == nil,"automatic start nobody used leaves no session")
+        var first = Session(t.addingTimeInterval(1000),t.addingTimeInterval(1600))
+        first.tags = [a,b]; first.title = "Title"; first.notes = "Notes"
+        try m.saveEdit(first,catalog:[a,b])
+        m.resume(first,now:t.addingTimeInterval(2000))
+        try verify(m.live?.tags == [a,b] && m.live?.title == nil && m.live?.notes == nil,"continue copies tags only")
+        var reminders = 0
+        m.returned = { _ in reminders += 1 }
+        m.check(now:t.addingTimeInterval(4000),idleOverride:1000)
+        try verify(m.sessions.first?.end == t.addingTimeInterval(3000) && m.pausedSession(now:t.addingTimeInterval(4000)) != nil,"idle pause can be counted")
+        m.checkReturn(idle:700,now:t.addingTimeInterval(4100))
+        m.locked = true
+        m.checkReturn(idle:1,now:t.addingTimeInterval(4100))
+        try verify(reminders == 0,"no reminder while away or locked")
+        m.locked = false
+        m.checkReturn(idle:1,now:t.addingTimeInterval(4200))
+        try verify(reminders == 1,"one reminder on return")
+        m.countPause(now:t.addingTimeInterval(4200))
+        try verify(m.live?.start == t.addingTimeInterval(2000) && m.live?.tags == [a,b] && m.sessions.count == 2,"count time away reopens the session")
+        m.check(now:t.addingTimeInterval(4300),locking:true,idleOverride:1)
+        try verify(m.live != nil,"lock pause is opt-in")
+        m.preferences.lock = true
+        m.check(now:t.addingTimeInterval(4400),locking:true,idleOverride:1)
+        try verify(m.live == nil && m.sessions.first?.end == t.addingTimeInterval(4400) && m.sessions.first?.reason == "sleep","pause on lock")
+        try verify(m.pausedSession(now:t.addingTimeInterval(4400+13*3600)) == nil,"old pauses are not offered")
+        m.stop()
+        m.begin(t.addingTimeInterval(5000),project:nil)
+        m.check(now:t.addingTimeInterval(5100),idleOverride:1)
+        let crashed = Model(testDirectory:path)
+        var shown = 0
+        crashed.reveal = { shown += 1 }
+        crashed.start(t.addingTimeInterval(6000))
+        crashed.resume(now:t.addingTimeInterval(6000))
+        try verify(crashed.recovery != nil && crashed.live == nil && shown == 2,"start after a crash opens the window")
+        try crashed.saveEdit(crashed.recovery!)
+        try verify(!crashed.canUndo && crashed.recovery == nil,"accepting recovery is final")
+        crashed.begin(t.addingTimeInterval(7000),project:nil)
+        let empty = Model(testDirectory:path)
+        try verify(empty.recovery == nil && empty.live == nil && empty.sessions.count == 3,"crash right after start leaves nothing to confirm")
+    }
+
+    static func checkSettings(_ path: URL) throws {
+        var saved = Preferences()
+        saved.minutes = 40; saved.theme = .olive; saved.options.goal = true; saved.options.minutes = 90
+        var json = try JSONSerialization.jsonObject(with:JSONEncoder().encode(saved)) as! [String:Any]
+        for key in ["streak","lock","notify","hotKey","hotKeyEnabled"] { json[key] = nil }
+        json["menu"] = "unexpected"
+        var extra = json["extra"] as! [String:Any]
+        extra["mode"] = "future"; extra["onWake"] = nil
+        json["extra"] = extra
+        let read = try JSONDecoder().decode(Preferences.self,from:JSONSerialization.data(withJSONObject:json))
+        try verify(read.minutes == 40 && read.theme == .olive && read.options.goal && read.options.minutes == 90 &&
+                   read.options.mode == .none && read.menu && read.streak && read.hotKey == HotKey(),"settings survive missing and unknown values")
+        try verify(HotKey().label == "⌃⌥⌘T","shortcut label")
+        let suite = path.appendingPathComponent("legacy-"+UUID().uuidString).path
+        let defaults = UserDefaults(suiteName:suite)!
+        defer { defaults.removePersistentDomain(forName:suite) }
+        let old: [String:Any] = ["settings":Data("{}".utf8),"language":"es","sidebarWidth":320.0,"NSWindow Frame CodeTimeWindow":"1 2","NSOther":1]
+        try verify(!LegacySettings.adopt([:],into:defaults) && LegacySettings.adopt(old,into:defaults) &&
+                   defaults.string(forKey:"language") == "es" && defaults.double(forKey:"sidebarWidth") == 320 &&
+                   defaults.string(forKey:"NSWindow Frame CodeTimeWindow") == "1 2" && defaults.object(forKey:"NSOther") == nil,"settings follow the new identifier")
+        defaults.set("ru",forKey:"language")
+        try verify(!LegacySettings.adopt(old,into:defaults) && defaults.string(forKey:"language") == "ru","settings are copied once")
+    }
+
+    static func checkBackups(_ path: URL) throws {
+        let fm = FileManager.default
+        let root = path.appendingPathComponent("shared-"+UUID().uuidString)
+        let now = Date()
+        func history(_ count: Int) throws -> URL {
+            let url = path.appendingPathComponent("source-\(UUID().uuidString).sqlite")
+            let base = now.addingTimeInterval(-900000)
+            try Store(url).batch((0..<count).map { Session(base.addingTimeInterval(Double($0)*1000),base.addingTimeInterval(Double($0)*1000+500)) },inserting:true)
+            return url
+        }
+        let one = Archive.folder(in:root,name:"Mac: one/two",id:"aaaa")
+        let full = try history(50), nearly = try history(40), empty = try history(0)
+        try Archive.update(source:full,folder:one,now:now)
+        try verify(one.lastPathComponent == "Mac  one two-aaaa" && Archive.folder(in:root,name:"Renamed",id:"aaaa").lastPathComponent == one.lastPathComponent,
+                   "folder survives a renamed Mac")
+        let two = Archive.folder(in:root,name:"Other",id:"bbbb")
+        try Archive.update(source:nearly,folder:two,now:now)
+        func latest(_ folder: URL) throws -> Int { try Store(folder.appendingPathComponent("Latest.sqlite"),readOnly:true).count() }
+        try verify(try latest(one) == 50 && latest(two) == 40,"two Macs keep separate copies")
+        try Archive.update(source:nearly,folder:one,now:now)
+        func kept() throws -> [URL] { try fm.contentsOfDirectory(at:one,includingPropertiesForKeys:nil).filter { $0.lastPathComponent.hasPrefix("Kept-") } }
+        try verify(try kept().isEmpty && latest(one) == 40,"ordinary deletions rotate normally")
+        try Archive.update(source:empty,folder:one,now:now)
+        try Archive.update(source:empty,folder:one,now:now.addingTimeInterval(60))
+        let copies = try kept()
+        try verify(try copies.count == 1 && Store(copies[0],readOnly:true).count() == 40 && latest(one) == 0,"a sudden drop keeps the previous copy")
+        try verify(Archive.newest(in:root,own:one)?.count == 40 && Archive.newest(in:root,own:root.appendingPathComponent("New-cccc"))?.count == 40,
+                   "offer the newest copy that has sessions")
+        try verify(Archive.newest(in:path.appendingPathComponent("missing"),own:one.appendingPathComponent("missing")) == nil,"nothing to offer")
+    }
+
+    static func checkStore(_ path: URL) throws {
+        let url = path.appendingPathComponent("rules-\(UUID().uuidString).sqlite")
+        let store = try Store(url)
+        var state: UInt64 = 42
+        func random(_ limit: UInt64) -> Double {
+            state = state &* 6364136223846793005 &+ 1442695040888963407
+            return Double((state >> 33) % limit)
+        }
+        var rows: [Session] = []
+        var accepted = 0, rejected = 0, same = true
+        for _ in 0..<1500 {
+            let start = Date(timeIntervalSince1970:1_700_000_000+random(400))
+            var candidate = Session(start,start.addingTimeInterval(random(6)))
+            if !rows.isEmpty, random(3) == 0 { candidate.id = rows[Int(random(UInt64(rows.count)))].id }
+            let others = rows.filter { $0.id != candidate.id }
+            let clash = others.contains { $0.end! > candidate.start && $0.start < candidate.end! }
+            do {
+                try store.save(candidate)
+                same = same && !clash
+                accepted += 1
+                rows = others + [candidate]
+            } catch { same = same && clash; rejected += 1 }
+        }
+        let stored = try store.read()
+        try verify(same && stored.count == rows.count && accepted > 100 && rejected > 100,"overlap rule matches a full scan on 1500 random edits")
+        let end = rows.map { $0.end! }.max()!
+        var blocked = false
+        do { try store.save(Session(end.addingTimeInterval(-1))) } catch { blocked = true }
+        try store.save(Session(end))
+        do { try store.save(Session(end.addingTimeInterval(5),end.addingTimeInterval(9))); blocked = false } catch {}
+        try verify(blocked,"running session follows the same rule")
+        let future = path.appendingPathComponent("future.sqlite")
+        do { _ = try Store(future) }
+        var bytes = try Data(contentsOf:future)
+        bytes[63] = 9 // user_version in the SQLite header
+        try bytes.write(to:future)
+        var refused = 0
+        for readOnly in [true,false] { do { _ = try Store(future,readOnly:readOnly) } catch { refused += 1 } }
+        let untouched = try Data(contentsOf:future)
+        try verify(refused == 2 && untouched == bytes,"newer database is left untouched")
+        let large = try Store(path.appendingPathComponent("large.sqlite"))
+        let tag = SessionTag(name:"tag",rgb:1)
+        let many = (0..<10000).map { i in
+            var s = Session(Date(timeIntervalSince1970:1_600_000_000+Double(i)*1000),Date(timeIntervalSince1970:1_600_000_500+Double(i)*1000))
+            s.tags = [tag]
+            return s
+        }
+        try large.batch(many,inserting:true,catalog:[tag])
+        let target = try Store(path.appendingPathComponent("target.sqlite"))
+        let time = try ContinuousClock().measure { try target.restore(from:large.url) }
+        let restored = try target.read()
+        print("     restore of 10000 sessions",time)
+        try verify(restored == many.reversed() && time < .seconds(1),"large history restores in full and quickly")
     }
 }

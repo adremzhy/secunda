@@ -40,7 +40,8 @@ struct WidgetFace: View {
     let entry: Entry
     var body: some View {
         Group {
-            if family == .systemExtraLarge { ExtraLargeFace(snapshot:entry.snapshot,now:entry.date) }
+            if family == .systemSmall { SmallFace(snapshot:entry.snapshot,now:entry.date) }
+            else if family == .systemExtraLarge { ExtraLargeFace(snapshot:entry.snapshot,now:entry.date) }
             else if family == .systemLarge { LargeFace(snapshot:entry.snapshot,now:entry.date) }
             else { Face(snapshot:entry.snapshot,now:entry.date) }
         }
@@ -55,7 +56,7 @@ struct CodeTimeWidget: Widget {
         StaticConfiguration(kind:"CodeTimeWidget",provider:Provider()) { WidgetFace(entry:$0) }
             .configurationDisplayName("CodeTime")
             .description("Таймер, график активности и последние сессии.")
-            .supportedFamilies([.systemMedium,.systemLarge,.systemExtraLarge])
+            .supportedFamilies([.systemSmall,.systemMedium,.systemLarge,.systemExtraLarge])
             .contentMarginsDisabled()
     }
 }

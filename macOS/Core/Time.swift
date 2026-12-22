@@ -137,8 +137,17 @@ enum Clock {
         return f.string(from:d)
     }
 
+    // Always the start of a day. Some time zones skip midnight when the clocks change,
+    // so step from noon: adding days to 01:00 would never return to 00:00.
     static func shift(_ day: Date, by n: Int, calendar: Calendar = .current) -> Date {
-        calendar.date(byAdding:.day,value:n,to:day) ?? day
+        let noon = calendar.startOfDay(for:day).addingTimeInterval(43200)
+        return calendar.date(byAdding:.day,value:n,to:noon).map { calendar.startOfDay(for:$0) } ?? day
+    }
+
+    static func daysBetween(_ first: Date, _ last: Date, calendar: Calendar) -> Int {
+        let a = calendar.startOfDay(for:first).addingTimeInterval(43200)
+        let b = calendar.startOfDay(for:last).addingTimeInterval(50400)
+        return calendar.dateComponents([.day],from:a,to:b).day ?? 0
     }
 }
 

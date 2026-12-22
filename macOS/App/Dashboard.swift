@@ -89,6 +89,16 @@ struct Dashboard: View {
                     Button(lang("Закрыть")) { model.warning = nil }
                 }.padding(10)
             }
+            if let copy = model.offer {
+                HStack {
+                    let stamp = lang.date(copy.date,"d MMM HH:mm")
+                    Text(lang == .ru ? "Найдена резервная копия от \(stamp). Сессий — \(copy.count)." : lang == .es ? "Hay una copia del \(stamp). Sesiones: \(copy.count)." : "Found a backup from \(stamp). Sessions: \(copy.count).")
+                        .help(copy.url.path)
+                    Spacer()
+                    Button(lang("Восстановить")) { model.answerOffer(restore:true) }
+                    Button(lang("Не сейчас")) { model.answerOffer(restore:false) }
+                }.padding(10)
+            }
             if let s = model.recovery {
                 HStack {
                     let stamp = lang.date(s.checkpoint,"d MMM HH:mm:ss")
@@ -138,7 +148,10 @@ struct Dashboard: View {
                     Circle().fill(model.live == nil ? p.sub : p.accent).frame(width:8,height:8)
                     Text(model.live != nil ? lang("Таймер запущен") : model.paused ? lang("Автопауза") : lang("На паузе"))
                     Spacer()
-                    if model.preferences.streak && h.streak > 0 {
+                    if model.pausedSession() != nil {
+                        Button(lang("Засчитать простой")) { model.countPause() }.buttonStyle(.link)
+                            .help(lang("Вернуть время с начала паузы и продолжить сессию"))
+                    } else if model.preferences.streak && h.streak > 0 {
                         Text(lang.streak(h.streak)).foregroundStyle(p.sub)
                     }
                 }.foregroundStyle(p.accent).font(.system(size:13,weight:.medium)).lineLimit(1).minimumScaleFactor(0.8)

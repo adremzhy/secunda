@@ -104,7 +104,7 @@ struct Report {
         case .custom: last = calendar.startOfDay(for:min(now,max(from,to)))
         default: last = history.today
         }
-        let count = max(0,calendar.dateComponents([.day],from:start,to:last).day ?? 0)
+        let count = max(0,Clock.daysBetween(start,last,calendar:calendar))
         days = (0...count).map { offset in
             let date = Clock.shift(start,by:offset,calendar:calendar)
             return ActivityBar(id:date,seconds:history[date])

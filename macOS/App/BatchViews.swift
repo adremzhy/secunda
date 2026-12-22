@@ -66,6 +66,7 @@ struct SessionList: View {
                         .help(s.end == nil ? lang("Сначала останови таймер") : s.title ?? lang("Изменить сессию"))
                         .contextMenu {
                             if s.end != nil {
+                                Button(lang("Продолжить")) { model.resume(s) }.disabled(!model.canContinue)
                                 Button(lang("Изменить сессию")) { edit(s) }
                                 Button(lang("Назначить проект")) { choose(s.id); projectsOnly = true; editing = true }
                                 Divider()

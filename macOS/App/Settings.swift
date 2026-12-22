@@ -30,6 +30,12 @@ struct PreferencesView: View {
                     Toggle(model.language("Дополнительная панель на рабочем столе"),isOn:$model.preferences.desktop)
                         .help(model.language("Отдельная панель CodeTime. Системный виджет добавляется из галереи macOS."))
                     Toggle(model.language("Показывать серию дней"),isOn:$model.preferences.streak)
+                    Toggle(model.language("Старт и стоп с клавиатуры в любой программе"),isOn:$model.preferences.hotKeyEnabled)
+                    if model.preferences.hotKeyEnabled {
+                        LabeledContent(model.language("Сочетание клавиш")) {
+                            HotKeyField(language:model.language,value:$model.preferences.hotKey)
+                        }
+                    }
                 }
                 Section(model.language("Таймер")) {
                     Picker(model.language("При старте"),selection:$model.preferences.options.mode) {
@@ -61,6 +67,8 @@ struct PreferencesView: View {
                     Stepper(model.language == .ru ? "Без действий в течение \(model.preferences.minutes) мин" : model.language == .es ? "Tras \(model.preferences.minutes) min sin actividad" : "After \(model.preferences.minutes) min of inactivity",value:$model.preferences.minutes,in:1...120)
                         .disabled(!model.preferences.idle)
                     Toggle(model.language("Пауза при переходе Mac в сон"),isOn:$model.preferences.sleep)
+                    Toggle(model.language("Пауза при блокировке экрана"),isOn:$model.preferences.lock)
+                    Toggle(model.language("Напоминать о паузе, когда я вернусь"),isOn:$model.preferences.notify)
                 }
                 Section(model.language("Данные и резервные копии")) {
                     Text(model.database.path).font(.caption).textSelection(.enabled)
@@ -89,7 +97,7 @@ struct PreferencesView: View {
                         Button(model.language("Восстановить…")) { model.chooseRestore() }.disabled(model.live != nil)
                     }
                     Text(model.backupStatus).foregroundStyle(.secondary).textSelection(.enabled)
-                    Text(model.language("После сессии обновляется Latest.sqlite. Хранятся до 30 дневных и 12 месячных копий. Для защиты от поломки диска выбери iCloud Drive или внешний диск.")).font(.caption).foregroundStyle(.secondary)
+                    Text(model.language("После сессии обновляется Latest.sqlite. Хранятся до 30 дневных и 12 месячных копий. У каждого Mac своя папка. Если история резко уменьшилась, прежняя копия остаётся в файле Kept. Для защиты от поломки диска выбери iCloud Drive или внешний диск.")).font(.caption).foregroundStyle(.secondary)
                 }
                 Section {
                     Button { presentingAbout = true } label: { Label(model.language("О разработчике"),systemImage:"info.circle") }

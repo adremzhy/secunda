@@ -24,17 +24,17 @@ A local coding timer for macOS. Start a session from your desktop, label the wor
 ### Install on a Mac
 
 1. Open a trusted CodeTime DMG and drag CodeTime to Applications. Eject the disk image.
-2. Open CodeTime. Right-click the desktop, choose **Edit Widgets**, search for CodeTime and add a medium, large or extra-large widget.
+2. Open CodeTime. Right-click the desktop, choose **Edit Widgets**, search for CodeTime and add a small, medium, large or extra-large widget.
 3. Press **Start** to begin tracking. In **Settings → Timer** choose whether to pick a project each time, reuse the last project or start without a project.
 
 Local builds use an ad hoc signature and are not notarized. macOS may block a downloaded copy. See [Apple’s guidance](https://support.apple.com/en-us/102445) or build it locally from reviewed source.
 
 ## Working with sessions
 
-- **Timing.** Start and stop in the main window, menu bar, desktop panel or widget. Closing the window keeps the timer running. Quitting with ⌘Q ends the session.
-- **Automation.** Opt into starting the timer at login, after wake or on unlock and choose its default project. Automatic starts skip the interactive picker. Idle detection can subtract inactive time and pause the timer.
+- **Timing.** Start and stop in the main window, menu bar, desktop panel or widget. Closing the window keeps the timer running. Quitting with ⌘Q ends the session and asks first. ⌃⌥⌘T starts and stops the timer from any app.
+- **Automation.** Opt into starting the timer at login, after wake or on unlock and choose its default project. Automatic starts skip the interactive picker. Idle detection can subtract inactive time and pause the timer. When you return, a reminder lets you continue or count the time away. The timer can also pause when the screen locks.
 - **Projects.** Add a title, notes and color tags to a completed session. The starred tag owns its time in the project chart. A tag filter also finds sessions with that secondary tag.
-- **Batch editing.** Right-click a session or use ⌘-click, Shift-click and ⌘A. Edit tags, project, title or notes across selected sessions. The summary supports selection across dates. Edits and deletions affect entire sessions even when a report shows a partial day. ⌘Z restores a deletion group before you quit or restore a backup.
+- **Batch editing.** Right-click a session or use ⌘-click, Shift-click and ⌘A. Edit tags, project, title or notes across selected sessions. The summary supports selection across dates. Edits and deletions affect entire sessions even when a report shows a partial day. ⌘Z reverts edits and deletions until you quit or restore a backup. Choose **Continue** to start a new session with the same project and tags.
 - **Reports.** Check totals and averages per active day, switch between days and projects, and click a colored bar to open the corresponding project.
 - **Calendar.** Choose Month, 3 mo or Year. The three-month view shows the displayed month and its two predecessors. Use the arrows to move one month at a time. In either overview, click a day to see its sessions or a month heading to open its daily chart. The chart follows month navigation until you change the chart period, close the month focus, or return to an overview.
 - **Layout.** Drag the vertical divider to resize the sidebar and the horizontal divider above the calendar to resize the chart. Double-click either to reset it. As the year view narrows, it shows three numbered months before switching to a compact year of dots. Selecting 3 mo directly keeps that view while resizing.
@@ -50,4 +50,4 @@ To move history, stop the timer, choose **Settings → Save history for transfer
 
 Send a [Telegram message](https://t.me/buildtestdeploy) or open an issue when this repository is published. Please keep session history and backups private.
 
-Developed by [Aider Dremzhy](https://github.com/adremzhy) · [Changelog](CHANGELOG.md)
+Developed by [Aider Dremzhy](https://github.com/adremzhy) · [Changelog](CHANGELOG.md) · [MIT License](LICENSE)

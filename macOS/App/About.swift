@@ -5,7 +5,7 @@ enum PublicLinks {
     static let telegram = URL(string:"https://t.me/buildtestdeploy")!
     static let repository = github.appendingPathComponent("CodeTime")
     static let release = URL(string:"https://api.github.com/repos/adremzhy/CodeTime/releases/latest")!
-    static let version = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "1.3"
+    static let version = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0"
     // Add the owner's verified, hosted checkout links here before accepting tips.
     static let support: [String:URL] = [:]
 }

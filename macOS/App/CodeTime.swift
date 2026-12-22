@@ -48,6 +48,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     private var desktop: NSPanel!
     private var status: NSStatusItem?
     private var midnight: Timer?
+    private var poweringOff: Date?
+    private lazy var hotKey = GlobalHotKey { [weak self] in self?.toggle() }
+    private lazy var notifier = Notifier { [weak self] answer in
+        guard let self else { return }
+        switch answer {
+        case .resume: self.model.resume()
+        case .count: self.model.countPause()
+        case .open: self.show()
+        }
+    }
     private var widgetLaunch = CommandLine.arguments.contains("--widget-command")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -93,14 +103,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         model.refreshStatus = { [weak self] in self?.updateStatus() }
         model.changed = { [weak self] in self?.sync() }
         model.reveal = { [weak self] in self?.show() }
-        DistributedNotificationCenter.default().addObserver(self,selector:#selector(unlocked),name:.init("com.apple.screenIsUnlocked"),object:nil)
+        model.returned = { [weak self] session in
+            guard let self else { return }
+            self.notifier.paused(session,language:self.model.language)
+        }
+        center.addObserver(self,selector:#selector(powerOff),name:NSWorkspace.willPowerOffNotification,object:nil)
+        let system = DistributedNotificationCenter.default()
+        system.addObserver(self,selector:#selector(locked),name:.init("com.apple.screenIsLocked"),object:nil)
+        system.addObserver(self,selector:#selector(unlocked),name:.init("com.apple.screenIsUnlocked"),object:nil)
         NSEvent.addLocalMonitorForEvents(matching:.keyDown) { [weak self] event in
             guard let self, event.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting([.capsLock,.numericPad]) == .command,
                   !(NSApp.keyWindow?.firstResponder is NSTextView),
                   NSApp.keyWindow === self.window || NSApp.keyWindow?.sheetParent === self.window else { return event }
-            if event.charactersIgnoringModifiers == "z", self.model.canUndoDeletion,
+            if event.charactersIgnoringModifiers == "z", self.model.canUndo,
                NSApp.keyWindow === self.window || self.model.showingReport {
-                self.model.undoDeletion()
+                self.model.undo()
                 return nil
             }
             if event.charactersIgnoringModifiers == "a", NSApp.keyWindow === self.window || self.model.showingReport {
@@ -151,11 +168,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         }
     }
 
-    @objc func undo(_ sender: Any?) { model.undoDeletion() }
+    @objc func undo(_ sender: Any?) { model.undo() }
 
     @objc nonisolated func unlocked() {
-        Task { @MainActor [weak self] in self?.model.automatic(.unlock) }
+        Task { @MainActor [weak self] in
+            self?.model.locked = false
+            self?.model.automatic(.unlock)
+        }
     }
+
+    @objc nonisolated func locked() {
+        Task { @MainActor [weak self] in
+            self?.model.locked = true
+            self?.model.check(locking:true)
+        }
+    }
+
+    @objc func powerOff() { poweringOff = Date() }
 
     @objc nonisolated func awakened() {
         Task { @MainActor [weak self] in
@@ -171,6 +200,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     }
 
     private func wake() { model.refreshDay(); model.check(); midnightTimer() }
+    // Quitting ends the session, and ⌘Q is easy to press instead of ⌘W.
+    // Never hold up a logout, restart or shutdown.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        let reason = AEKeyword(kAEQuitReason)
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        let system = event?.attributeDescriptor(forKeyword:reason) != nil || event?.paramDescriptor(forKeyword:reason) != nil
+        guard model.live != nil, !system, poweringOff.map({ Date().timeIntervalSince($0) > 120 }) ?? true else { return .terminateNow }
+        let lang = model.language
+        let alert = NSAlert()
+        alert.messageText = lang("Таймер идёт. Завершить CodeTime?")
+        alert.informativeText = lang("При выходе сессия остановится. Можно закрыть окно, и время продолжит считаться.")
+        alert.addButton(withTitle:lang("Закрыть окно"))
+        alert.addButton(withTitle:lang("Остановить и выйти"))
+        NSApp.activate(ignoringOtherApps:true)
+        if alert.runModal() == .alertSecondButtonReturn { return .terminateNow }
+        if window.attachedSheet == nil { window.orderOut(nil) }
+        return .terminateCancel
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
         model.check()
         model.stop(reason:"quit")
@@ -180,6 +228,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     func handleTimer(start: Bool) {
         widgetLaunch = true
         if start { model.start() } else { model.stop() }
+        if model.recovery != nil || model.warning != nil { show() }
     }
     func application(_ application: NSApplication,open urls:[URL]) {
         for url in urls where url.scheme == "codetime-local" {
@@ -209,10 +258,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         if model.live != nil { model.stop() } else { model.start() }
         if model.recovery != nil || model.warning != nil { show() }
     }
+    @objc func countPause() { model.countPause() }
     func menuNeedsUpdate(_ menu:NSMenu) {
         let lang = model.language
         menu.removeAllItems()
         menu.addItem(withTitle:model.live == nil ? lang("Старт") : lang("Стоп"),action:#selector(toggle),keyEquivalent:"").target = self
+        if model.pausedSession() != nil {
+            menu.addItem(withTitle:lang("Засчитать простой"),action:#selector(countPause),keyEquivalent:"").target = self
+        }
         menu.addItem(withTitle:lang("Открыть CodeTime"),action:#selector(show),keyEquivalent:"").target = self
         menu.addItem(withTitle:lang("Настройки…"),action:#selector(settings),keyEquivalent:"").target = self
         menu.addItem(.separator())
@@ -229,6 +282,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     private func sync() {
         guard window != nil else { return }
         rebuildMenu()
+        if !hotKey.set(model.preferences.hotKeyEnabled ? model.preferences.hotKey : nil) {
+            // Leave the current update before publishing a new value.
+            Task { model.warning = "Сочетание клавиш уже занято другой программой. Выбери другое в настройках." }
+        }
+        if model.live != nil {
+            notifier.clear()
+            if model.preferences.notify { notifier.prepare() }
+        }
         let appearance: NSAppearance? = switch model.preferences.theme.colorScheme {
         case .light: NSAppearance(named:.aqua)
         case .dark: NSAppearance(named:.darkAqua)

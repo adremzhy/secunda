@@ -243,6 +243,44 @@ struct Face: View {
     }
 }
 
+struct SmallFace: View {
+    let snapshot: Snapshot
+    let now: Date
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.widgetRenderingMode) private var mode
+    var body: some View {
+        let lang = snapshot.language ?? .ru
+        let p = Palette(scheme,theme:snapshot.theme ?? .system,tinted:mode != .fullColor)
+        let h = History(snapshot.sessions,now:now)
+        let elapsed = h[h.today]
+        VStack(alignment:.leading,spacing:0) {
+            HStack(spacing:6) {
+                Circle().fill(snapshot.running ? p.accent : p.sub).frame(width:7,height:7)
+                Text(lang("Сегодня")).font(.system(size:14,weight:.semibold))
+            }
+            Spacer(minLength:4)
+            Group {
+                if snapshot.running { Text(now.addingTimeInterval(-elapsed),style:.timer) }
+                else { Text(Clock.duration(elapsed,seconds:true)) }
+            }.font(.system(size:31,weight:.medium).monospacedDigit()).tracking(-1)
+            if let goal = snapshot.goalMinutes {
+                let share = min(1,elapsed/Double(max(1,goal)*60))
+                GeometryReader { frame in
+                    Capsule().fill(p.sub.opacity(0.25)).overlay(alignment:.leading) {
+                        Capsule().fill(p.accent).frame(width:frame.size.width*share)
+                    }
+                }.frame(height:4).padding(.top,6)
+                    .accessibilityLabel(lang("Цель на день")).accessibilityValue("\(Int(share*100))%")
+            } else {
+                Text(lang(snapshot.running ? "Идёт" : snapshot.paused ? "Автопауза" : "Пауза"))
+                    .font(.system(size:12)).foregroundStyle(p.sub)
+            }
+            Spacer(minLength:4)
+            Controls(running:snapshot.running,language:lang,compact:true,single:true,theme:snapshot.theme ?? .system).frame(height:32)
+        }.padding(16).foregroundStyle(p.ink).lineLimit(1).minimumScaleFactor(0.6)
+        .environment(\.locale,lang.locale)
+    }
+}
 
 struct GoalLine: View {
     let seconds: Double
