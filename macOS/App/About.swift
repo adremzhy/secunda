@@ -2,30 +2,20 @@ import SwiftUI
 
 enum PublicLinks {
     static let github = URL(string:"https://github.com/adremzhy")!
-    // Replace with the direct profile address, https://www.linkedin.com/in/…
-    static let linkedin = URL(string:"https://www.linkedin.com/search/results/people/?keywords=Aider%20Dremzhy")!
+    static let linkedin = URL(string:"https://www.linkedin.com/in/aider-dremzhy-7403a1239")!
     static let telegram = URL(string:"https://t.me/buildtestdeploy")!
     static let repository = github.appendingPathComponent("CodeTime")
     static let release = URL(string:"https://api.github.com/repos/adremzhy/CodeTime/releases/latest")!
     static let version = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0"
-    // Add the owner's verified, hosted checkout links here before accepting tips.
-    static let support: [String:URL] = [:]
+    // Payment happens on this page in the browser, the app handles no card data.
+    static let support = URL(string:"https://ko-fi.com/adremzhy")!
 }
 
 struct SupportView: View {
     let language: AppLanguage
     var body: some View {
-        if !PublicLinks.support.isEmpty {
-            DisclosureGroup(language("Поддержать проект")) {
-                HStack {
-                    ForEach(["$1","$2","$5","Своя сумма"],id:\.self) { amount in
-                        if let url = PublicLinks.support[amount], url.scheme == "https" {
-                            Link(language(amount),destination:url).buttonStyle(.bordered)
-                        }
-                    }
-                }
-            }
-        }
+        Link(destination:PublicLinks.support) { Label(language("Угостить чаем"),systemImage:"cup.and.saucer") }
+            .buttonStyle(.bordered).help("ko-fi.com/adremzhy")
     }
 }
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.1
+
+- Buy me a tea: a link to Ko-fi in Settings and About. Payment happens in the browser.
+- The LinkedIn link in About opens the profile directly.
+
 ## 1.7
 
 New

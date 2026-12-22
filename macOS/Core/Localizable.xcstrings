@@ -4049,48 +4049,25 @@
         }
       }
     },
-    "Поддержать проект": {
+    "Угостить чаем": {
       "extractionState": "manual",
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Поддержать проект"
+            "value": "Угостить чаем"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Support the project"
+            "value": "Buy me a tea"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apoyar el proyecto"
-          }
-        }
-      }
-    },
-    "Своя сумма": {
-      "extractionState": "manual",
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Своя сумма"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Other amount"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otro importe"
+            "value": "Invítame a un té"
           }
         }
       }

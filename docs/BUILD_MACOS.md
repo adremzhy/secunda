@@ -26,5 +26,5 @@ The script uses `/Applications/Xcode.app/Contents/Developer` by default. Overrid
 
 1. Set matching short versions and build numbers in both Info.plist files. Update the changelog.
 2. Run the tests and packaging script. Verify widget start/stop, wake, unlock and login on a test account.
-3. Create a tag such as `v1.7` on the intended release commit. Attach the DMG and SHA-256 checksum to the corresponding GitHub Release. Use release notes for the changes shown in the update checker.
+3. Create a tag such as `v1.7.1` on the intended release commit. Attach the DMG and SHA-256 checksum to the corresponding GitHub Release. Use release notes for the changes shown in the update checker.
 4. The manual update check reads the latest public release in `adremzhy/CodeTime`. Forks should adjust PublicLinks in `macOS/App/About.swift` before distribution. It never installs remote code.
