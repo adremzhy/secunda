@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 
-namespace CodeTime;
+namespace Secunda;
 
 public enum Answer { Resume, Count, Open }
 public enum HotKeyState { Ready, Taken, Unavailable }

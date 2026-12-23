@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace CodeTime;
+namespace Secunda;
 
 // The numbers match the macOS app.
 public enum Scheme { System = 0, Olive = 1, Dark = 2, Light = 3 }

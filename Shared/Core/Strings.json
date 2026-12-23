@@ -67,9 +67,9 @@
   "en": "Extra desktop panel",
   "es": "Panel adicional en el escritorio"
  },
- "Завершить CodeTime": {
-  "en": "Quit CodeTime",
-  "es": "Salir de CodeTime"
+ "Завершить Secunda": {
+  "en": "Quit Secunda",
+  "es": "Salir de Secunda"
  },
  "Закрыть окно": {
   "en": "Close Window",
@@ -155,9 +155,9 @@
   "en": "General",
   "es": "General"
  },
- "Открыть CodeTime": {
-  "en": "Open CodeTime",
-  "es": "Abrir CodeTime"
+ "Открыть Secunda": {
+  "en": "Open Secunda",
+  "es": "Abrir Secunda"
  },
  "Открыть папку": {
   "en": "Open folder",
@@ -708,9 +708,9 @@
   "en": "3 mo",
   "es": "3 meses"
  },
- "База создана более новой версией CodeTime. Обнови приложение.": {
-  "en": "This history was created by a newer version of CodeTime. Update the app.",
-  "es": "Este historial se creó con una versión más nueva de CodeTime. Actualiza la aplicación."
+ "База создана более новой версией Secunda. Обнови приложение.": {
+  "en": "This history was created by a newer version of Secunda. Update the app.",
+  "es": "Este historial se creó con una versión más nueva de Secunda. Actualiza la aplicación."
  },
  "Нажми сочетание…": {
   "en": "Press shortcut…",
@@ -752,9 +752,9 @@
   "en": "Continue, or count the time away?",
   "es": "¿Continuar o contar la ausencia?"
  },
- "Таймер идёт. Завершить CodeTime?": {
-  "en": "The timer is running. Quit CodeTime?",
-  "es": "El temporizador está en marcha. ¿Salir de CodeTime?"
+ "Таймер идёт. Завершить Secunda?": {
+  "en": "The timer is running. Quit Secunda?",
+  "es": "El temporizador está en marcha. ¿Salir de Secunda?"
  },
  "При выходе сессия остановится. Можно закрыть окно, и время продолжит считаться.": {
   "en": "Quitting ends the session. You can close the window and keep timing.",

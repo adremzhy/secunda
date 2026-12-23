@@ -1,11 +1,11 @@
 <Project>
   <PropertyGroup>
-    <Version>1.7.1</Version>
+    <Version>2.0</Version>
     <TargetFramework>net10.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>CodeTime</RootNamespace>
+    <RootNamespace>Secunda</RootNamespace>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- Month and weekday names come from Lang.cs, so no ICU packages are needed. -->
     <InvariantGlobalization>true</InvariantGlobalization>

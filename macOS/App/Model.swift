@@ -119,16 +119,15 @@ final class Model: ObservableObject {
     var live: Session? { sessions.first.flatMap { $0.end == nil ? $0 : nil } }
     var paused: Bool { ["idle","sleep"].contains(sessions.first?.reason ?? "") && live == nil }
     var snapshot: Snapshot { Snapshot(sessions:sessions,showStreak:preferences.streak,paused:paused,language:language,theme:preferences.theme,goalMinutes:preferences.options.goal ? preferences.options.minutes : nil,asksForProject:preferences.options.mode == .ask) }
-    var database: URL { directory.appendingPathComponent("CodeTime.sqlite") }
+    var database: URL { directory.appendingPathComponent("Secunda.sqlite") }
 
     init(testDirectory: URL? = nil) {
         testing = testDirectory != nil
         var initial = Preferences()
         if let testDirectory { initial.folder = testDirectory.appendingPathComponent("Backups").path }
         factory = initial
-        directory = testDirectory ?? URL.applicationSupportDirectory.appendingPathComponent("CodeTime")
+        directory = testDirectory ?? URL.applicationSupportDirectory.appendingPathComponent("Secunda")
         defaults = testDirectory.flatMap { UserDefaults(suiteName:$0.appendingPathComponent("Settings").path) } ?? .standard
-        let upgraded = !testing && LegacySettings.adopt(defaults.persistentDomain(forName:LegacySettings.domain) ?? [:],into:defaults)
         backups = BackupState(defaults)
         language = AppLanguage(rawValue:defaults.string(forKey:"language") ?? "") ?? (testing || defaults.data(forKey:"settings") != nil ? .ru : .preferred(Locale.preferredLanguages))
         if let data = defaults.data(forKey:"settings"), let p = try? JSONDecoder().decode(Preferences.self,from:data) { preferences = p }
@@ -142,11 +141,6 @@ final class Model: ObservableObject {
             try recover()
         } catch { warning = error.localizedDescription }
         if fresh { defaults.set(true,forKey:"offerRestore") }
-        // macOS ties login items to the old identifier too.
-        if upgraded, !login {
-            if preferences.options.onLogin { loginChange(true) }
-            else if warning == nil { warning = "CodeTime обновлён. Если нужен запуск при входе в macOS, включи его снова в настройках." }
-        }
     }
 
     private func recover() throws {
@@ -166,7 +160,7 @@ final class Model: ObservableObject {
             if enable { try SMAppService.mainApp.register() }
             else { try SMAppService.mainApp.unregister() }
             if SMAppService.mainApp.status == .requiresApproval {
-                warning = "Разреши запуск CodeTime в настройках macOS → Основные → Объекты входа."
+                warning = "Разреши запуск Secunda в настройках macOS → Основные → Объекты входа."
             }
         } catch { warning = error.localizedDescription }
         login = SMAppService.mainApp.status == .enabled
@@ -270,7 +264,7 @@ final class Model: ObservableObject {
             try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
             let summary = widgetSnapshot(now:Date())
             try JSONEncoder().encode(summary).write(to:folder.appendingPathComponent("display.json"),options:.atomic)
-            WidgetCenter.shared.reloadTimelines(ofKind:"CodeTimeWidget")
+            WidgetCenter.shared.reloadTimelines(ofKind:"SecundaWidget")
         } catch { warning = error.localizedDescription }
     }
 

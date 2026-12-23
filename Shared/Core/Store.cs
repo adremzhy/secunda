@@ -1,7 +1,7 @@
 using System.Globalization;
 using Microsoft.Data.Sqlite;
 
-namespace CodeTime;
+namespace Secunda;
 
 public sealed class Problem(string message) : Exception(message);
 
@@ -30,7 +30,7 @@ public sealed class Store : IDisposable
             try { db.Open(); } catch (SqliteException e) when (e.SqliteErrorCode == 14) { throw new Problem("Не удалось открыть базу"); }
             Sql("PRAGMA trusted_schema=OFF");
             var version = (long)Scalar("PRAGMA user_version")!;
-            if (version > Schema) throw new Problem("База создана более новой версией CodeTime. Обнови приложение.");
+            if (version > Schema) throw new Problem("База создана более новой версией Secunda. Обнови приложение.");
             hasTags = version >= 3;
             if (!readOnly) Sql("""
                 PRAGMA synchronous=FULL;

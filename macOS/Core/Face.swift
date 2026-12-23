@@ -3,8 +3,8 @@ import AppIntents
 import AppKit
 import WidgetKit
 
-struct SetCodingTimer: AppIntent {
-    static var title: LocalizedStringResource { "Управление таймером CodeTime" }
+struct SetTimer: AppIntent {
+    static var title: LocalizedStringResource { "Управление таймером Secunda" }
     static var isDiscoverable: Bool { false }
     static var openAppWhenRun: Bool { false }
     @available(macOS 26.0, *)
@@ -20,7 +20,7 @@ struct SetCodingTimer: AppIntent {
         let host = Bundle.main.bundleURL.deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
         guard host.pathExtension == "app",
-              let command = URL(string:start ? "codetime-local://start" : "codetime-local://stop") else {
+              let command = URL(string:start ? "secunda-local://start" : "secunda-local://stop") else {
             throw CocoaError(.fileNoSuchFile)
         }
         let options = NSWorkspace.OpenConfiguration()
@@ -130,7 +130,7 @@ struct Controls: View {
                         } else { button }
                     }.buttonStyle(.plain).disabled(!enabled)
                 } else {
-                    Button(intent:SetCodingTimer(start:play)) {
+                    Button(intent:SetTimer(start:play)) {
                         if mode == .fullColor {
                             button
                         } else {
@@ -164,6 +164,23 @@ struct ElapsedText: View {
     }
 }
 
+/// The ring of days with a second hand, as in the icon.
+struct Mark: Shape {
+    func path(in rect: CGRect) -> Path {
+        let unit = min(rect.width,rect.height)/24, center = CGPoint(x:rect.midX,y:rect.midY)
+        var path = Path()
+        for index in 0..<8 {
+            let angle = Double(index) * .pi/4
+            path.addEllipse(in:CGRect(x:center.x+9.8*unit*cos(angle)-1.7*unit,y:center.y+9.8*unit*sin(angle)-1.7*unit,width:3.4*unit,height:3.4*unit))
+        }
+        var hand = Path()
+        hand.move(to:center)
+        hand.addLine(to:CGPoint(x:center.x+3.9*unit,y:center.y-3.9*unit))
+        path.addPath(hand.strokedPath(StrokeStyle(lineWidth:2.8*unit,lineCap:.round)))
+        return path
+    }
+}
+
 struct Face: View {
     @Environment(\.colorScheme) var scheme
     @Environment(\.widgetRenderingMode) private var mode
@@ -183,7 +200,7 @@ struct Face: View {
             let scale = min(geo.size.width/404,geo.size.height/188)
             VStack(spacing:0) {
                 HStack(spacing:7) {
-                    Image(systemName:"chevron.left.forwardslash.chevron.right").foregroundStyle(p.accent)
+                    Mark().fill(p.accent).frame(width:17,height:17).accessibilityHidden(true)
                     Text(lang("Сегодня")).font(.system(size:15,weight:.semibold))
                     Circle().fill(snapshot.running ? p.accent : p.sub).frame(width:6,height:6)
                     Text(lang(snapshot.running ? "Идёт" : snapshot.paused ? "Автопауза" : "Пауза")).foregroundStyle(p.sub).font(.system(size:12))
@@ -355,11 +372,11 @@ struct LargeFace: View {
         let peak = max(1,days.map { h[$0] }.max() ?? 1)
         VStack(spacing:8) {
             HStack(spacing:6) {
-                Image(systemName:"chevron.left.forwardslash.chevron.right").foregroundStyle(p.accent)
+                Mark().fill(p.accent).frame(width:17,height:17).accessibilityHidden(true)
                 Text(lang("Сегодня")).fontWeight(.bold)
                 Spacer()
                 if snapshot.week != nil {
-                    WidgetLink(destination:URL(string:"codetime-local://choose")!) {
+                    WidgetLink(destination:URL(string:"secunda-local://choose")!) {
                         HStack(spacing:4) {
                             Circle().fill(live?.project.map { Color(rgb:$0.rgb) } ?? p.sub).frame(width:8,height:8)
                             Text(live?.project?.name ?? lang("Проект")).font(.system(size:12))
@@ -367,7 +384,7 @@ struct LargeFace: View {
                         }
                     }
                 }
-                WidgetLink(destination:URL(string:"codetime-local://about")!) {
+                WidgetLink(destination:URL(string:"secunda-local://about")!) {
                     Image(systemName:"bubble.left").frame(width:24,height:22)
                 }
             }
@@ -410,7 +427,7 @@ struct LargeFace: View {
                 HStack {
                     ForEach(Array(top.prefix(3).enumerated()),id:\.offset) { _, group in
                         let tag = group.project
-                        let target = tag.map { "codetime-local://project/"+$0.id } ?? "codetime-local://untagged"
+                        let target = tag.map { "secunda-local://project/"+$0.id } ?? "secunda-local://untagged"
                         WidgetLink(destination:URL(string:target)!) {
                             VStack(spacing:2) {
                                 HStack(spacing:4) {
@@ -445,7 +462,7 @@ struct ExtraLargeFace: View {
                 HStack(spacing:18) {
                     VStack(alignment:.leading,spacing:0) {
                         HStack(spacing:6) {
-                            Image(systemName:"chevron.left.forwardslash.chevron.right").foregroundStyle(p.accent)
+                            Mark().fill(p.accent).frame(width:17,height:17).accessibilityHidden(true)
                             Text(lang("Сегодня")+", "+lang.date(now,"d MMMM")).foregroundStyle(p.sub)
                         }.font(.system(size:14,weight:.semibold))
                         Group {

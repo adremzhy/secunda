@@ -5,7 +5,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 
-namespace CodeTime;
+namespace Secunda;
 
 /// Eight ready colors and a field for any other.
 public sealed class TagColors : UserControl

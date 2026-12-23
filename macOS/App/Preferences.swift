@@ -52,7 +52,7 @@ struct Preferences: Codable {
     var streak = true
     var desktop = false
     var backup = true
-    var folder = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("CodeTime Backups").path
+    var folder = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Secunda Backups").path
     var theme: AppTheme = .system
     var hotKeyEnabled = true
     var hotKey = HotKey()
@@ -99,19 +99,5 @@ extension Preferences {
         c.read(&theme,.theme)
         c.read(&hotKeyEnabled,.hotKeyEnabled)
         c.read(&hotKey,.hotKey)
-    }
-}
-
-enum LegacySettings {
-    static let domain = "local.aider.CodeTime"
-
-    // Version 1.6 changed the bundle identifier, and macOS files settings under it.
-    // Returns true when the previous settings were copied.
-    static func adopt(_ old: [String:Any], into defaults: UserDefaults) -> Bool {
-        guard defaults.object(forKey:"settings") == nil, old["settings"] != nil else { return false }
-        for (key,value) in old where !key.hasPrefix("NS") || key.hasPrefix("NSWindow Frame CodeTime") {
-            defaults.set(value,forKey:key)
-        }
-        return true
     }
 }

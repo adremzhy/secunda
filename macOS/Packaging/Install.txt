@@ -1,16 +1,15 @@
-CodeTime 1.7.1   /   macOS 15+   /   Apple Silicon + Intel
+Secunda 2.0   /   macOS 15+   /   Apple Silicon + Intel
 
 УСТАНОВКА
 
-1. Перетащи CodeTime в папку Applications («Программы») в этом окне.
-2. Извлеки образ CodeTime в Finder. Открой CodeTime из «Программ».
+1. Перетащи Secunda в папку Applications («Программы») в этом окне.
+2. Извлеки образ Secunda в Finder. Открой Secunda из «Программ».
 3. На рабочем столе нажми правой кнопкой мыши и выбери
-   «Изменить виджеты» → CodeTime → «+».
+   «Изменить виджеты» → Secunda → «+».
 
-В меню CodeTime → Настройки (⌘,) можно изменить язык и оформление.
+В меню Secunda → Настройки (⌘,) можно изменить язык и оформление.
 При первом запуске включён автозапуск. Его можно выключить в настройках.
 Закрытие окна оставляет таймер в строке меню. Выход через ⌘Q завершает сессию.
-После обновления с версии 1.5 и старше добавь виджеты заново.
 История и резервные копии хранятся локально на твоём Mac.
 
 У этой сборки локальная подпись. Она не заверена Apple.
@@ -21,14 +20,13 @@ https://support.apple.com/ru-ru/102445
 
 INSTALLATION
 
-1. Drag CodeTime to the Applications folder in this window.
-2. Eject the CodeTime disk image in Finder. Open CodeTime from Applications.
-3. Right-click the desktop and choose Edit Widgets → CodeTime → +.
+1. Drag Secunda to the Applications folder in this window.
+2. Eject the Secunda disk image in Finder. Open Secunda from Applications.
+3. Right-click the desktop and choose Edit Widgets → Secunda → +.
 
 Choose English, Español or Русский in Settings (⌘,) → Language.
 Open at login is enabled by default. You can turn it off in Settings.
 Closing the window keeps the timer in the menu bar. Quitting with ⌘Q ends the session.
-After updating from version 1.5 or earlier, add the widgets again.
 Your history and backups are stored locally on your Mac.
 
 This build is locally signed and has not been notarized by Apple.
@@ -38,10 +36,9 @@ https://support.apple.com/en-us/102445
 
 INSTALACIÓN
 
-1. Arrastra CodeTime a Applications y expulsa la imagen de disco.
-2. Abre CodeTime en Aplicaciones. En Ajustes (⌘,) puedes cambiar el idioma.
-3. Haz clic derecho en el escritorio y elige Editar widgets → CodeTime.
+1. Arrastra Secunda a Applications y expulsa la imagen de disco.
+2. Abre Secunda en Aplicaciones. En Ajustes (⌘,) puedes cambiar el idioma.
+3. Haz clic derecho en el escritorio y elige Editar widgets → Secunda.
 El inicio automático del temporizador es opcional. ⌘Q termina la sesión.
-Si actualizas desde la versión 1.5 o anterior, vuelve a añadir los widgets.
 Esta versión usa una firma local y no está notarizada por Apple.
 https://support.apple.com/es-es/102445

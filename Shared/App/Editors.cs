@@ -6,7 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 
-namespace CodeTime;
+namespace Secunda;
 
 /// A date with a calendar and a time as HH:mm. Untouched values keep their seconds.
 public sealed class MomentField : UserControl

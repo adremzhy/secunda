@@ -1,4 +1,4 @@
-# Build CodeTime for Linux
+# Build Secunda for Linux
 
 ## With Docker
 
@@ -10,10 +10,10 @@ Linux/build.sh
 
 The script runs the tests and puts two files into `Linux/`:
 
-- `CodeTime-<version>-x86_64.AppImage`
-- `codetime_<version>_amd64.deb`
+- `Secunda-<version>-x86_64.AppImage`
+- `secunda_<version>_amd64.deb`
 
-The first run downloads the .NET SDK image and the libraries, about 1 GB. Later runs take a minute or two. The Docker image is called `codetime-build` and the library cache `codetime-packages`.
+The first run downloads the .NET SDK image and the libraries, about 1 GB. Later runs take a minute or two. The Docker image is called `secunda-build` and the library cache `secunda-packages`.
 
 ## Without Docker
 
@@ -26,7 +26,7 @@ Linux/Packaging/package.sh
 ## Run from source
 
 ```bash
-dotnet run --project Linux/CodeTime.csproj
+dotnet run --project Linux/Secunda.csproj
 ```
 
 ```bash

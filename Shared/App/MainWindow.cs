@@ -6,7 +6,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 
-namespace CodeTime;
+namespace Secunda;
 
 public sealed class MainWindow : Window
 {
@@ -40,7 +40,7 @@ public sealed class MainWindow : Window
     {
         this.shell = shell;
         list = new(shell);
-        Title = "CodeTime";
+        Title = "Secunda";
         Icon = shell.AppIcon;
         (MinWidth, MinHeight) = (832, 610);
         (Width, Height) = (Math.Max(832, Model.Settings.Get("windowWidth", 960.0)), Math.Max(610, Model.Settings.Get("windowHeight", 680.0)));
@@ -89,7 +89,7 @@ public sealed class MainWindow : Window
         {
             Height = 52, Children =
             {
-                Ui.Row(8, new Glyph(Glyph.Code, 19).With(i => TextElement.SetForeground(i, P.Accent)), Ui.Text("CodeTime", 16, FontWeight.SemiBold)).With(r => r.HorizontalAlignment = HorizontalAlignment.Center),
+                Ui.Row(8, new Glyph(Glyph.Mark, 19, weight: 3.1).With(i => TextElement.SetForeground(i, P.Accent)), Ui.Text("Secunda", 16, FontWeight.SemiBold)).With(r => r.HorizontalAlignment = HorizontalAlignment.Center),
                 Ui.Row(8, Ui.Round(P, Glyph.Chart, () => shell.ShowReport(), L["Сводка"]), Ui.Round(P, Glyph.Sliders, shell.ShowSettings, L["Настройки"])).With(r => { r.HorizontalAlignment = HorizontalAlignment.Right; r.Margin = new(0, 0, 18, 0); })
             }
         };

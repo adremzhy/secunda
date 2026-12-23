@@ -5,7 +5,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 
-namespace CodeTime;
+namespace Secunda;
 
 /// A dialog in the colors of the app. It follows changes of the model while it is open.
 public abstract class Sheet : Window
@@ -38,7 +38,7 @@ public abstract class Sheet : Window
         look = (L, P);
         Background = P.Surface;
         TextElement.SetForeground(this, P.Ink);
-        Title = "CodeTime";
+        Title = "Secunda";
         Content = new Border { Padding = new(22), Child = Build() };
     }
 
@@ -84,7 +84,7 @@ public sealed class Question(Shell shell, string title, string text, params (str
 
 public sealed class QuitQuestion(Shell shell) : Sheet(shell, 430)
 {
-    protected override Control Build() => Ui.Column(14, Ui.Text(L["Таймер идёт. Завершить CodeTime?"], 16, FontWeight.Bold, wrap: true),
+    protected override Control Build() => Ui.Column(14, Ui.Text(L["Таймер идёт. Завершить Secunda?"], 16, FontWeight.Bold, wrap: true),
         Ui.Text(L["При выходе сессия остановится. Можно закрыть окно, и время продолжит считаться."], wrap: true),
         Buttons(Ui.Push(L["Остановить и выйти"], () => { Close(); Shell.Quit("quit"); }, color: P.Danger), Ui.Push(L["Закрыть окно"], () => { Close(); Shell.HideMain(); }, true)));
 }

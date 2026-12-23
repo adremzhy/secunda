@@ -1,6 +1,6 @@
 using Tmds.DBus.Protocol;
 
-namespace CodeTime;
+namespace Secunda;
 
 /// The GlobalShortcuts portal. The desktop asks the user once and owns the shortcut from then on.
 internal sealed class Portal : IDisposable
@@ -27,7 +27,7 @@ internal sealed class Portal : IDisposable
     /// The answer arrives as a signal on an object whose path is known beforehand.
     private async Task<Dictionary<string, VariantValue>?> Request(string member, string signature, Action<MessageWriterBox> write)
     {
-        var token = "codetime" + Guid.NewGuid().ToString("N");
+        var token = "secunda" + Guid.NewGuid().ToString("N");
         var path = $"{Root}/request/{bus.Name.TrimStart(':').Replace('.', '_')}/{token}";
         var answer = new TaskCompletionSource<(uint, Dictionary<string, VariantValue>)>(TaskCreationOptions.RunContinuationsAsynchronously);
         await bus.Listen(new() { Interface = "org.freedesktop.portal.Request", Member = "Response", Path = path }, r => (r.ReadUInt32(), r.ReadDictionaryOfStringToVariantValue()), v => answer.TrySetResult(v), true);
@@ -50,11 +50,11 @@ internal sealed class Portal : IDisposable
             // Lets the desktop show the name of the app. Older portals do not have it.
             await bus.Call(Service, Root, "org.freedesktop.host.portal.Registry", "Register", "sa{sv}", (ref MessageWriter w) =>
             {
-                w.WriteString("codetime");
+                w.WriteString("secunda");
                 w.WriteDictionary(new Dictionary<string, VariantValue>());
             });
             await bus.Listen(new() { Interface = Shortcuts, Member = "Activated", Path = Root }, r => (r.ReadObjectPathAsString(), r.ReadString()), v => { if (!disposed && v.Item1 == session && v.Item2 == "toggle") pressed(); });
-            var created = await Request("CreateSession", "a{sv}", b => b.Options = new() { ["session_handle_token"] = "codetime" });
+            var created = await Request("CreateSession", "a{sv}", b => b.Options = new() { ["session_handle_token"] = "secunda" });
             if (created is null || !created.TryGetValue("session_handle", out var handle)) return;
             session = handle.Type == VariantValueType.ObjectPath ? handle.GetObjectPathAsString() : handle.GetString();
             var trigger = string.Concat(key.Modifiers.ToString().Split(", ").Select(m => (m == "Super" ? "LOGO" : m.ToUpperInvariant()) + "+")) + (key.Key.Length == 1 ? key.Key.ToLowerInvariant() : key.Key == "Space" ? "space" : key.Key);

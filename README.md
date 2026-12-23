@@ -1,6 +1,8 @@
-# CodeTime
+# Secunda
 
-A local coding timer for macOS and Linux. Start a session from your desktop, label the work, and see how much time each project took. The timer adds up sessions throughout the day and rolls over at local midnight.
+<img src="Linux/Packaging/icons/128.png" width="96" align="right" alt="Secunda icon: a ring of dots with a second hand">
+
+A local time tracker for macOS and Linux, for work, study, music, sport or anything else you want to keep going. Start a session from your desktop, label it, and see how much time each project took. The timer adds up sessions throughout the day and rolls over at local midnight.
 
 **macOS 15+ · Apple Silicon & Intel · Linux x86_64 · English · Español · Русский**
 
@@ -10,10 +12,10 @@ A local coding timer for macOS and Linux. Start a session from your desktop, lab
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/extra-large.png" width="700" alt="Extra-large CodeTime widget with 30 days of activity and today’s latest sessions">
+  <img src="docs/screenshots/extra-large.png" width="700" alt="Extra-large Secunda widget with 30 days of activity and today’s latest sessions">
 </p>
 
-## Get CodeTime
+## Get Secunda
 
 | Platform | Availability | Build guide |
 | --- | --- | --- |
@@ -23,8 +25,8 @@ A local coding timer for macOS and Linux. Start a session from your desktop, lab
 
 ### Install on a Mac
 
-1. Open a trusted CodeTime DMG and drag CodeTime to Applications. Eject the disk image.
-2. Open CodeTime. Right-click the desktop, choose **Edit Widgets**, search for CodeTime and add a small, medium, large or extra-large widget.
+1. Open a trusted Secunda DMG and drag Secunda to Applications. Eject the disk image.
+2. Open Secunda. Right-click the desktop, choose **Edit Widgets**, search for Secunda and add a small, medium, large or extra-large widget.
 3. Press **Start** to begin tracking. In **Settings → Timer** choose whether to pick a project each time, reuse the last project or start without a project.
 
 Local builds use an ad hoc signature and are not notarized. macOS may block a downloaded copy. See [Apple’s guidance](https://support.apple.com/en-us/102445) or build it locally from reviewed source.
@@ -40,9 +42,13 @@ Local builds use an ad hoc signature and are not notarized. macOS may block a do
 - **Layout.** Drag the vertical divider to resize the sidebar and the horizontal divider above the calendar to resize the chart. Double-click either to reset it. As the year view narrows, it shows three numbered months before switching to a compact year of dots. Selecting 3 mo directly keeps that view while resizing.
 - **Goals.** Enable a daily target in Settings, then click the progress bar on the dashboard to edit it. The large widget shows progress and the weekly chart. Enable project names in Settings to see the three leading projects. The extra-large widget adds 7- and 30-day totals, a 30-day average per active day, a daily chart and the start and end times of up to three recent sessions today. macOS schedules widget updates.
 
+## The name
+
+Secunda is Latin for “second” and for “favorable”, said of a wind that blows your way. Every day you spend time on something becomes a dot.
+
 ## Data and privacy
 
-No account is required. CodeTime stores history in a local SQLite database. Titles and notes stay out of the system widget snapshot. Sharing project names with the widget is optional. The manual update check contacts GitHub for public release metadata.
+No account is required. Secunda stores history in a local SQLite database. Titles and notes stay out of the system widget snapshot. Sharing project names with the widget is optional. The manual update check contacts GitHub for public release metadata.
 
 To move history, stop the timer, choose **Settings → Save history for transfer** and restore that file on the destination Mac. Restoring replaces the destination history after making a safety copy. **Settings → Reset** deletes all sessions or restores the default settings. See [data format and recovery](docs/DATA.md). CSV and JSON exports are for analysis.
 

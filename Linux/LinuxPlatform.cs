@@ -3,7 +3,7 @@ using Avalonia.Threading;
 using Microsoft.Win32.SafeHandles;
 using Tmds.DBus.Protocol;
 
-namespace CodeTime;
+namespace Secunda;
 
 /// Sleep, lock, idle time, shortcuts, reminders and autostart on Linux desktops.
 internal sealed class LinuxPlatform(string config) : IPlatform
@@ -90,7 +90,7 @@ internal sealed class LinuxPlatform(string config) : IPlatform
     {
         var handle = await bus.Call(Login, LoginPath, LoginManager, "Inhibit", "ssss", (ref MessageWriter w) =>
         {
-            foreach (var text in new[] { "sleep", "CodeTime", "Save the running session", "delay" }) w.WriteString(text);
+            foreach (var text in new[] { "sleep", "Secunda", "Save the running session", "delay" }) w.WriteString(text);
         }, r => r.ReadHandle<SafeFileHandle>(), null);
         if (disposed) handle?.Dispose(); else Interlocked.Exchange(ref inhibitor, handle)?.Dispose();
     }
@@ -147,13 +147,13 @@ internal sealed class LinuxPlatform(string config) : IPlatform
         {
             var id = await bus.Call(Notes, NotesPath, Notes, "Notify", "susssasa{sv}i", (ref MessageWriter w) =>
             {
-                w.WriteString("CodeTime");
+                w.WriteString("Secunda");
                 w.WriteUInt32(replaced);
-                w.WriteString("codetime");
+                w.WriteString("secunda");
                 w.WriteString(title);
                 w.WriteString(body);
-                w.WriteArray(new[] { "default", "CodeTime", "resume", resume, "count", count });
-                w.WriteDictionary(new Dictionary<string, VariantValue> { ["desktop-entry"] = "codetime" });
+                w.WriteArray(new[] { "default", "Secunda", "resume", resume, "count", count });
+                w.WriteDictionary(new Dictionary<string, VariantValue> { ["desktop-entry"] = "secunda" });
                 w.WriteInt32(-1);
             }, r => r.ReadUInt32(), 0u);
             Post(() => reminder = id);
@@ -176,16 +176,16 @@ internal sealed class LinuxPlatform(string config) : IPlatform
     // MARK: autostart
 
     // An AppImage runs from a temporary mount, only APPIMAGE names the real file.
-    private static string Program => Environment.GetEnvironmentVariable("APPIMAGE") is { Length: > 0 } image ? image : Environment.ProcessPath ?? "codetime";
+    private static string Program => Environment.GetEnvironmentVariable("APPIMAGE") is { Length: > 0 } image ? image : Environment.ProcessPath ?? "secunda";
     private static string Quoted(string path) => "\"" + string.Concat(path.Select(c => "\"`$\\".Contains(c) ? "\\" + c : c.ToString())) + "\"";
-    private string Entry => Path.Combine(config, "autostart", "codetime.desktop");
+    private string Entry => Path.Combine(config, "autostart", "secunda.desktop");
 
     // Desktop entries escape twice: once for the string, once for the command line. A percent sign starts a field code.
     private static string Desktop => $"""
         [Desktop Entry]
         Type=Application
-        Name=CodeTime
-        Icon=codetime
+        Name=Secunda
+        Icon=secunda
         Exec={Quoted(Program).Replace("\\", "\\\\").Replace("%", "%%")} --login
         Terminal=false
 

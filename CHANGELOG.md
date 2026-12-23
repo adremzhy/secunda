@@ -1,9 +1,13 @@
 # Changelog
 
-## Linux 1.7.1
+## 2.0
 
+- CodeTime is now Secunda, a time tracker for any kind of work or study. New icon: a ring of days with a second hand.
 - First version for Linux x86_64, as an AppImage and a .deb. It has the features of the Mac app and opens its history. A desktop panel and a tray icon take the place of the widgets.
-- The Mac app has not changed.
+- Secunda installs next to CodeTime and starts with an empty history and default settings. To keep the history, choose Save history for transfer in CodeTime and Restore in Secunda. Add the widgets again, then remove CodeTime.
+- Mac: starting or stopping the timer while a backup was being written could rarely show “disk I/O error”. Fixed.
+
+Earlier versions were called CodeTime.
 
 ## 1.7.1
 

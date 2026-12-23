@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a reproducible problem with CodeTime
+about: Report a reproducible problem with Secunda
 title: "[Bug] "
 ---
 
@@ -16,7 +16,7 @@ title: "[Bug] "
 
 ## Environment
 
-- CodeTime version
+- Secunda version
 - macOS version and chip
 - Language and appearance
 - Where did this happen (app, menu bar, desktop panel or widget)?

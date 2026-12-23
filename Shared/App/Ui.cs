@@ -12,11 +12,13 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
 
-namespace CodeTime;
+namespace Secunda;
 
 /// A line icon on a 24 × 24 grid in the color of the surrounding text.
 public sealed class Glyph : Control
 {
+    /// The ring of days with a second hand, as in the icon.
+    public const string Mark = "M21.8 12.0h0.01M18.9 18.9h0.01M12.0 21.8h0.01M5.1 18.9h0.01M2.2 12.0h0.01M5.1 5.1h0.01M12.0 2.2h0.01M18.9 5.1h0.01M12 12L15.9 8.1";
     public const string Code = "M8 6L2.5 12L8 18M16 6L21.5 12L16 18M13.8 4L10.2 20";
     public const string Chart = "M5 20V12M12 20V4M19 20V9";
     public const string Sliders = "M3 7H12M18 7H21M3 17H6M12 17H21M15 4A3 3 0 1 0 15 10A3 3 0 1 0 15 4M9 14A3 3 0 1 0 9 20A3 3 0 1 0 9 14";

@@ -24,25 +24,25 @@
         }
       }
     },
-    "CodeTime · сегодня": {
+    "Secunda · сегодня": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "CodeTime · today"
+            "value": "Secunda · today"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "CodeTime · сегодня"
+            "value": "Secunda · сегодня"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "CodeTime · hoy"
+            "value": "Secunda · hoy"
           }
         }
       }
@@ -507,25 +507,25 @@
         }
       }
     },
-    "Завершить CodeTime": {
+    "Завершить Secunda": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quit CodeTime"
+            "value": "Quit Secunda"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Завершить CodeTime"
+            "value": "Завершить Secunda"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Salir de CodeTime"
+            "value": "Salir de Secunda"
           }
         }
       }
@@ -1105,48 +1105,48 @@
         }
       }
     },
-    "Отдельная панель CodeTime. Системный виджет добавляется из галереи macOS.": {
+    "Отдельная панель Secunda. Системный виджет добавляется из галереи macOS.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A separate CodeTime panel. Add the system widget from the macOS widget gallery."
+            "value": "A separate Secunda panel. Add the system widget from the macOS widget gallery."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отдельная панель CodeTime. Системный виджет добавляется из галереи macOS."
+            "value": "Отдельная панель Secunda. Системный виджет добавляется из галереи macOS."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Panel independiente de CodeTime. Añade el widget desde la galería de macOS."
+            "value": "Panel independiente de Secunda. Añade el widget desde la galería de macOS."
           }
         }
       }
     },
-    "Открыть CodeTime": {
+    "Открыть Secunda": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open CodeTime"
+            "value": "Open Secunda"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Открыть CodeTime"
+            "value": "Открыть Secunda"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abrir CodeTime"
+            "value": "Abrir Secunda"
           }
         }
       }
@@ -1496,25 +1496,25 @@
         }
       }
     },
-    "Разреши запуск CodeTime в настройках macOS → Основные → Объекты входа.": {
+    "Разреши запуск Secunda в настройках macOS → Основные → Объекты входа.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allow CodeTime in System Settings → General → Login Items."
+            "value": "Allow Secunda in System Settings → General → Login Items."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Разреши запуск CodeTime в настройках macOS → Основные → Объекты входа."
+            "value": "Разреши запуск Secunda в настройках macOS → Основные → Объекты входа."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Permite abrir CodeTime en Ajustes del Sistema → General → Ítems de inicio."
+            "value": "Permite abrir Secunda en Ajustes del Sistema → General → Ítems de inicio."
           }
         }
       }
@@ -1634,25 +1634,25 @@
         }
       }
     },
-    "Скрыть CodeTime": {
+    "Скрыть Secunda": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hide CodeTime"
+            "value": "Hide Secunda"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скрыть CodeTime"
+            "value": "Скрыть Secunda"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ocultar CodeTime"
+            "value": "Ocultar Secunda"
           }
         }
       }
@@ -1956,25 +1956,25 @@
         }
       }
     },
-    "Управление таймером CodeTime": {
+    "Управление таймером Secunda": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Control the CodeTime timer"
+            "value": "Control the Secunda timer"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Управление таймером CodeTime"
+            "value": "Управление таймером Secunda"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Control del temporizador CodeTime"
+            "value": "Control del temporizador Secunda"
           }
         }
       }
@@ -4670,48 +4670,25 @@
         }
       }
     },
-    "База создана более новой версией CodeTime. Обнови приложение.": {
+    "База создана более новой версией Secunda. Обнови приложение.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This history was created by a newer version of CodeTime. Update the app."
+            "value": "This history was created by a newer version of Secunda. Update the app."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "База создана более новой версией CodeTime. Обнови приложение."
+            "value": "База создана более новой версией Secunda. Обнови приложение."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este historial se creó con una versión más nueva de CodeTime. Actualiza la aplicación."
-          }
-        }
-      }
-    },
-    "CodeTime обновлён. Если нужен запуск при входе в macOS, включи его снова в настройках.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CodeTime was updated. To open it at login, turn that on again in Settings."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CodeTime обновлён. Если нужен запуск при входе в macOS, включи его снова в настройках."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CodeTime se ha actualizado. Para abrirlo al iniciar sesión, vuelve a activarlo en Ajustes."
+            "value": "Este historial se creó con una versión más nueva de Secunda. Actualiza la aplicación."
           }
         }
       }
@@ -4946,25 +4923,25 @@
         }
       }
     },
-    "Таймер идёт. Завершить CodeTime?": {
+    "Таймер идёт. Завершить Secunda?": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The timer is running. Quit CodeTime?"
+            "value": "The timer is running. Quit Secunda?"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Таймер идёт. Завершить CodeTime?"
+            "value": "Таймер идёт. Завершить Secunda?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El temporizador está en marcha. ¿Salir de CodeTime?"
+            "value": "El temporizador está en marcha. ¿Salir de Secunda?"
           }
         }
       }

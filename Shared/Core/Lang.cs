@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.Json;
 
-namespace CodeTime;
+namespace Secunda;
 
 /// Texts, dates and plurals in the three languages. Keys are the Russian texts.
 public sealed class Lang

@@ -65,7 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         rebuildMenu()
 
         window = NSWindow(contentRect:NSRect(x:0,y:0,width:832,height:610),styleMask:[.titled,.closable,.miniaturizable,.fullSizeContentView,.resizable],backing:.buffered,defer:false)
-        window.title = "CodeTime"
+        window.title = "Secunda"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.titlebarSeparatorStyle = .none
@@ -78,7 +78,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         window.contentView = host
         window.minSize = NSSize(width:832,height:610)
         window.center()
-        window.setFrameAutosaveName("CodeTimeWindow")
+        window.setFrameAutosaveName("SecundaWindow")
         window.delegate = self
         desktop = NSPanel(contentRect:NSRect(x:0,y:0,width:404,height:188),styleMask:[.borderless,.nonactivatingPanel],backing:.buffered,defer:false)
         desktop.isFloatingPanel = false
@@ -93,7 +93,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         if let frame = NSScreen.main?.visibleFrame {
             desktop.setFrameTopLeftPoint(NSPoint(x:frame.minX+24,y:frame.maxY-24))
         }
-        desktop.setFrameAutosaveName("CodeTimePanel")
+        desktop.setFrameAutosaveName("SecundaPanel")
         let center = NSWorkspace.shared.notificationCenter
         center.addObserver(self,selector:#selector(sleep),name:NSWorkspace.willSleepNotification,object:nil)
         center.addObserver(self,selector:#selector(awakened),name:NSWorkspace.didWakeNotification,object:nil)
@@ -126,7 +126,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
                 return nil
             }
             if event.charactersIgnoringModifiers == "a", NSApp.keyWindow === self.window || self.model.showingReport {
-                NotificationCenter.default.post(name:.init("CodeTimeSelectAll"),object:nil)
+                NotificationCenter.default.post(name:.init("SecundaSelectAll"),object:nil)
                 return nil
             }
             return event
@@ -148,8 +148,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         let main = NSMenu()
         main.addItem(withTitle:lang("Настройки…"),action:#selector(settings),keyEquivalent:",")
         main.addItem(.separator())
-        main.addItem(withTitle:lang("Скрыть CodeTime"),action:#selector(NSApplication.hide(_:)),keyEquivalent:"h")
-        main.addItem(withTitle:lang("Завершить CodeTime"),action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
+        main.addItem(withTitle:lang("Скрыть Secunda"),action:#selector(NSApplication.hide(_:)),keyEquivalent:"h")
+        main.addItem(withTitle:lang("Завершить Secunda"),action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
         menu.addItem(withTitle:"",action:nil,keyEquivalent:"").submenu = main
         let edit = NSMenu(title:lang("Правка"))
         edit.addItem(withTitle:lang("Отменить"),action:#selector(undo(_:)),keyEquivalent:"z")
@@ -159,7 +159,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         edit.addItem(withTitle:lang("Выделить всё"),action:#selector(NSText.selectAll(_:)),keyEquivalent:"a")
         menu.addItem(withTitle:"",action:nil,keyEquivalent:"").submenu = edit
         let win = NSMenu(title:lang("Окно"))
-        win.addItem(withTitle:lang("Открыть CodeTime"),action:#selector(show),keyEquivalent:"0")
+        win.addItem(withTitle:lang("Открыть Secunda"),action:#selector(show),keyEquivalent:"0")
         win.addItem(withTitle:lang("Закрыть окно"),action:#selector(NSWindow.performClose(_:)),keyEquivalent:"w")
         menu.addItem(withTitle:"",action:nil,keyEquivalent:"").submenu = win
         NSApp.mainMenu = menu
@@ -214,7 +214,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         guard model.live != nil, !system, poweringOff.map({ Date().timeIntervalSince($0) > 120 }) ?? true else { return .terminateNow }
         let lang = model.language
         let alert = NSAlert()
-        alert.messageText = lang("Таймер идёт. Завершить CodeTime?")
+        alert.messageText = lang("Таймер идёт. Завершить Secunda?")
         alert.informativeText = lang("При выходе сессия остановится. Можно закрыть окно, и время продолжит считаться.")
         alert.addButton(withTitle:lang("Закрыть окно"))
         alert.addButton(withTitle:lang("Остановить и выйти"))
@@ -236,7 +236,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         if model.recovery != nil || model.warning != nil { show() }
     }
     func application(_ application: NSApplication,open urls:[URL]) {
-        for url in urls where url.scheme == "codetime-local" {
+        for url in urls where url.scheme == "secunda-local" {
             switch url.host {
             case "start": handleTimer(start:true)
             case "stop": handleTimer(start:false)
@@ -257,7 +257,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     }
     @objc func settings() {
         show()
-        NotificationCenter.default.post(name:.init("CodeTimeSettings"),object:nil)
+        NotificationCenter.default.post(name:.init("SecundaSettings"),object:nil)
     }
     @objc func toggle() {
         if model.live != nil { model.stop() } else { model.start() }
@@ -271,10 +271,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         if model.pausedSession() != nil {
             menu.addItem(withTitle:lang("Засчитать простой"),action:#selector(countPause),keyEquivalent:"").target = self
         }
-        menu.addItem(withTitle:lang("Открыть CodeTime"),action:#selector(show),keyEquivalent:"").target = self
+        menu.addItem(withTitle:lang("Открыть Secunda"),action:#selector(show),keyEquivalent:"").target = self
         menu.addItem(withTitle:lang("Настройки…"),action:#selector(settings),keyEquivalent:"").target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle:lang("Завершить CodeTime"),action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
+        menu.addItem(withTitle:lang("Завершить Secunda"),action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
     }
 
     private func updateStatus() {
@@ -319,7 +319,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             }
             status?.button?.font = .monospacedDigitSystemFont(ofSize:13,weight:.medium)
             updateStatus()
-            status?.button?.toolTip = model.language("CodeTime · сегодня")
+            status?.button?.toolTip = model.language("Secunda · сегодня")
         } else if let item = status {
             NSStatusBar.system.removeStatusItem(item)
             status = nil

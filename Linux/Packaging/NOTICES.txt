@@ -1,6 +1,6 @@
 
 ------------------------------------------------------------------------
-CodeTime for Linux includes these components.
+Secunda for Linux includes these components.
 
 MIT License:
   .NET runtime and Microsoft.Data.Sqlite, (c) .NET Foundation and contributors

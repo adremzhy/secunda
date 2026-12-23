@@ -10,7 +10,7 @@ using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 
-namespace CodeTime;
+namespace Secunda;
 
 /// Where the app keeps its files. Chosen by each system.
 public sealed record Places(string Data, string Settings, string Backups, Lang Preferred, bool HotKey = true);
@@ -46,7 +46,7 @@ public sealed class Shell
         (this.app, this.lifetime, Platform, this.places) = (app, lifetime, platform, places);
         lifetime.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         lifetime.ShutdownRequested += (_, _) => End("quit");
-        using (var logo = AssetLoader.Open(new("avares://CodeTime.App/Icon.png"))) Logo = new(logo);
+        using (var logo = AssetLoader.Open(new("avares://Secunda.App/Icon.png"))) Logo = new(logo);
         AppIcon = new(Logo);
         // A hidden window has no Dock icon here, so the tray is on from the start. The other defaults match the macOS app.
         Model = new(places.Data, places.Settings, new Preferences { Folder = places.Backups, HotKeyEnabled = places.HotKey, Tray = true }, platform, places.Preferred);
@@ -246,10 +246,10 @@ public sealed class Shell
         Add(L[running ? "Стоп" : "Старт"], Toggle);
         if (Model.PausedSession() is not null) Add(L["Засчитать простой"], () => Model.CountPause());
         menu.Items.Add(new NativeMenuItemSeparator());
-        Add(L["Открыть CodeTime"], ShowMain);
+        Add(L["Открыть Secunda"], ShowMain);
         Add(L["Настройки…"], ShowSettings);
         menu.Items.Add(new NativeMenuItemSeparator());
-        Add(L["Завершить CodeTime"], AskQuit);
+        Add(L["Завершить Secunda"], AskQuit);
         tray.Menu = menu;
         tray.ToolTipText = Title();
         if (TrayIcon.GetIcons(app) is null) TrayIcon.SetIcons(app, [tray]);
@@ -390,7 +390,7 @@ public sealed class App(Func<Application, IClassicDesktopStyleApplicationLifetim
 
     public override void Initialize()
     {
-        Name = "CodeTime";
+        Name = "Secunda";
         Styles.Add(new FluentTheme());
         Styles.Add(new Style(x => x.OfType<Button>()) { Setters = { new Setter(Avalonia.Controls.Primitives.TemplatedControl.CornerRadiusProperty, new CornerRadius(7)) } });
     }

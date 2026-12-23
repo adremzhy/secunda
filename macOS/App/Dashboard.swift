@@ -69,8 +69,8 @@ struct Dashboard: View {
         VStack(spacing:0) {
             ZStack {
                 HStack(spacing:8) {
-                    Image(systemName:"chevron.left.forwardslash.chevron.right").foregroundStyle(p.accent)
-                    Text("CodeTime").fontWeight(.semibold)
+                    Mark().fill(p.accent).frame(width:19,height:19).accessibilityHidden(true)
+                    Text("Secunda").fontWeight(.semibold)
                 }.font(.system(size:16))
                 HStack {
                     Spacer()
@@ -126,7 +126,7 @@ struct Dashboard: View {
         .sheet(isPresented:$settings) { PreferencesView(model:model) }
         .sheet(item:$model.edit) { item in EditView(model:model,row:item) }
         .environment(\.locale,lang.locale)
-        .onReceive(NotificationCenter.default.publisher(for:.init("CodeTimeSettings"))) { _ in settings = true }
+        .onReceive(NotificationCenter.default.publisher(for:.init("SecundaSettings"))) { _ in settings = true }
     }
 
     private func left(_ h: History, _ now: Date) -> some View {

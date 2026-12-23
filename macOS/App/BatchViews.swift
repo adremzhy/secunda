@@ -84,7 +84,7 @@ struct SessionList: View {
                 }.disabled(ids.isEmpty)
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for:.init("CodeTimeSelectAll"))) { _ in
+        .onReceive(NotificationCenter.default.publisher(for:.init("SecundaSelectAll"))) { _ in
             if !available.isEmpty && (day == nil) == model.showingReport { all() }
         }
         .sheet(isPresented:$managingTags) { TagManager(model:model) }

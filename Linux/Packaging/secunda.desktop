@@ -1,0 +1,22 @@
+[Desktop Entry]
+Type=Application
+Name=Secunda
+GenericName=Time tracker
+GenericName[ru]=Учёт времени
+GenericName[es]=Registro de tiempo
+Comment=See where your time goes, day by day
+Comment[ru]=Куда уходит твоё время, день за днём
+Comment[es]=Mira en qué usas tu tiempo, día a día
+Exec=secunda
+Icon=secunda
+Terminal=false
+Categories=Utility;
+Keywords=timer;time;tracker;work;study;
+StartupWMClass=secunda
+Actions=toggle;
+
+[Desktop Action toggle]
+Name=Start or stop the timer
+Name[ru]=Запустить или остановить таймер
+Name[es]=Iniciar o parar el temporizador
+Exec=secunda --toggle

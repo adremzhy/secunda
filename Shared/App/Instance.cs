@@ -1,7 +1,7 @@
 using System.IO.Pipes;
 using Avalonia.Threading;
 
-namespace CodeTime;
+namespace Secunda;
 
 /// One running copy per history. A second start passes its command on and leaves.
 public sealed class Instance : IDisposable
@@ -18,7 +18,7 @@ public sealed class Instance : IDisposable
         Directory.CreateDirectory(data);
         for (var attempt = 0; ; attempt++)
         {
-            try { return new(new FileStream(Path.Combine(data, "CodeTime.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None), pipe); }
+            try { return new(new FileStream(Path.Combine(data, "Secunda.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None), pipe); }
             catch (IOException) when (attempt < 8) { }
             try
             {

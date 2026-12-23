@@ -4,7 +4,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Input;
 using Avalonia.Media;
 
-namespace CodeTime;
+namespace Secunda;
 
 /// A drawing with places that can be pointed at, clicked and reached from the keyboard.
 /// One control instead of hundreds keeps resizing fast.

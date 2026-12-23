@@ -16,12 +16,14 @@ final class Store {
     static let schema: Int32 = 3
     let url: URL
 
-    init(_ url: URL, readOnly: Bool = false) throws {
+    // The SQLite in macOS fails with "disk I/O error" when a process writes through one connection
+    // and has the same file open read-only in another. `live` reads the working database without that.
+    init(_ url: URL, readOnly: Bool = false, live: Bool = false) throws {
         self.url = url
         if !readOnly {
             try FileManager.default.createDirectory(at:url.deletingLastPathComponent(),withIntermediateDirectories:true)
         }
-        let mode = readOnly ? SQLITE_OPEN_READONLY : SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE
+        let mode = !readOnly ? SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE : live ? SQLITE_OPEN_READWRITE : SQLITE_OPEN_READONLY
         guard sqlite3_open_v2(url.path,&db,mode,nil) == SQLITE_OK else {
             sqlite3_close(db)
             db = nil
@@ -29,12 +31,13 @@ final class Store {
         }
         sqlite3_busy_timeout(db,2000)
         try sql("PRAGMA trusted_schema=OFF; PRAGMA foreign_keys=ON")
+        if readOnly { try sql("PRAGMA query_only=ON") }
         let version = try statement("PRAGMA user_version")
         guard sqlite3_step(version) == SQLITE_ROW else { sqlite3_finalize(version); throw failure() }
         let current = sqlite3_column_int(version,0)
         sqlite3_finalize(version)
         guard current <= Self.schema else {
-            throw Problem("База создана более новой версией CodeTime. Обнови приложение.")
+            throw Problem("База создана более новой версией Secunda. Обнови приложение.")
         }
         hasTags = current >= 3
         if !readOnly {
@@ -444,7 +447,7 @@ enum Archive {
     static func update(source: URL, folder: URL, now: Date = Date()) throws {
         let fm = FileManager.default
         try fm.createDirectory(at:folder,withIntermediateDirectories:true)
-        let store = try Store(source,readOnly:true)
+        let store = try Store(source,readOnly:true,live:true)
         let latest = folder.appendingPathComponent("Latest.sqlite")
         if let prior = try? Store(latest,readOnly:true).count(), shrank(from:prior,to:try store.count()) {
             let kept = folder.appendingPathComponent("Kept-\(Clock.date(now,"yyyyMMdd-HHmmss")).sqlite")
@@ -453,7 +456,7 @@ enum Archive {
         try store.copy(to:latest)
         let files = try fm.contentsOfDirectory(at:folder,includingPropertiesForKeys:nil)
         for (format,count) in [("yyyy-MM-dd",30),("yyyy-MM",12)] {
-            let name = "CodeTime-\(Clock.date(now,format)).sqlite"
+            let name = "Secunda-\(Clock.date(now,format)).sqlite"
             let target = folder.appendingPathComponent(name)
             // Keep the most recent validated state for each day and month.
             let temp = folder.appendingPathComponent(".\(UUID().uuidString).sqlite")
@@ -462,7 +465,7 @@ enum Archive {
             if fm.fileExists(atPath:target.path) {
                 _ = try fm.replaceItemAt(target,withItemAt:temp)
             } else { try fm.moveItem(at:temp,to:target) }
-            let pattern = format == "yyyy-MM" ? #"^CodeTime-[0-9]{4}-[0-9]{2}\.sqlite$"# : #"^CodeTime-[0-9]{4}-[0-9]{2}-[0-9]{2}\.sqlite$"#
+            let pattern = format == "yyyy-MM" ? #"^Secunda-[0-9]{4}-[0-9]{2}\.sqlite$"# : #"^Secunda-[0-9]{4}-[0-9]{2}-[0-9]{2}\.sqlite$"#
             let old = files.filter { $0.lastPathComponent.range(of:pattern,options:.regularExpression) != nil && $0 != target }
             for item in old.sorted(by:{$0.lastPathComponent > $1.lastPathComponent}).dropFirst(count-1) {
                 try fm.removeItem(at:item)

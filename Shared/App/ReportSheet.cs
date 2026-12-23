@@ -7,7 +7,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 
-namespace CodeTime;
+namespace Secunda;
 
 /// The summary: totals, a chart that opens like a folder, and the matching sessions.
 public sealed class ReportSheet : Sheet

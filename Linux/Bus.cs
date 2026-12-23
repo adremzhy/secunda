@@ -1,7 +1,7 @@
 using Avalonia.Threading;
 using Tmds.DBus.Protocol;
 
-namespace CodeTime;
+namespace Secunda;
 
 /// A thin layer over D-Bus. Every service is optional: a missing one returns the fallback.
 internal sealed class Bus : IDisposable

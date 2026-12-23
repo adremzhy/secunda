@@ -9,7 +9,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
 
-namespace CodeTime;
+namespace Secunda;
 
 /// Sessions of one day or of a report, with selection and a context menu.
 /// Only visible rows exist, so ten thousand sessions scroll like ten.

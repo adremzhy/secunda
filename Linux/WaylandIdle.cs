@@ -1,7 +1,7 @@
 using System.Net.Sockets;
 using System.Text;
 
-namespace CodeTime;
+namespace Secunda;
 
 /// Idle time from ext-idle-notify-v1, which KDE, Sway, Hyprland and others support.
 /// The protocol needs four messages, so it is spoken directly instead of through a library.

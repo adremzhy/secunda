@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 
-namespace CodeTime;
+namespace Secunda;
 
 /// A moment in Unix seconds, exactly as SQLite stores it. DateTime would round the
 /// values written by the macOS app, so conversions happen only for display.

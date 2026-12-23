@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 extension Model {
     func chooseTransfer() {
         let panel = NSSavePanel()
-        panel.nameFieldStringValue = "CodeTime-"+Clock.date(Date(),"yyyyMMdd-HHmmss")+".sqlite"
+        panel.nameFieldStringValue = "Secunda-"+Clock.date(Date(),"yyyyMMdd-HHmmss")+".sqlite"
         if panel.runModal() == .OK, let url = panel.url {
             do { try transfer(to:url) } catch { warning = error.localizedDescription }
         }
@@ -18,7 +18,7 @@ extension Model {
         panel.canCreateDirectories = true
         panel.prompt = language("Выбрать")
         if panel.runModal() == .OK, let url = panel.url {
-            preferences.folder = url.appendingPathComponent("CodeTime Backups").path
+            preferences.folder = url.appendingPathComponent("Secunda Backups").path
         }
     }
 
@@ -44,7 +44,7 @@ extension Model {
     func export(json: Bool) {
         let panel = NSSavePanel()
         panel.prompt = language("Сохранить")
-        panel.nameFieldStringValue = json ? "CodeTime.json" : "CodeTime.csv"
+        panel.nameFieldStringValue = json ? "Secunda.json" : "Secunda.csv"
         panel.allowedContentTypes = [json ? .json : .commaSeparatedText]
         if panel.runModal() == .OK, let url = panel.url {
             do { try Archive.export(sessions,json:json).write(to:url,options:.atomic) }

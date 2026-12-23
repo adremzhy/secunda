@@ -8,12 +8,12 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 
-namespace CodeTime;
+namespace Secunda;
 
 public static class Links
 {
-    public const string GitHub = "https://github.com/adremzhy", Repository = GitHub + "/CodeTime", LinkedIn = "https://www.linkedin.com/in/aider-dremzhy-7403a1239", Telegram = "https://t.me/buildtestdeploy";
-    public const string Release = "https://api.github.com/repos/adremzhy/CodeTime/releases/latest";
+    public const string GitHub = "https://github.com/adremzhy", Repository = GitHub + "/Secunda", LinkedIn = "https://www.linkedin.com/in/aider-dremzhy-7403a1239", Telegram = "https://t.me/buildtestdeploy";
+    public const string Release = "https://api.github.com/repos/adremzhy/Secunda/releases/latest";
     /// Payment happens on this page in the browser, the app handles no card data.
     public const string Support = "https://ko-fi.com/adremzhy";
     public static string Version => typeof(Links).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[0];
@@ -148,7 +148,7 @@ public sealed class SettingsSheet(Shell shell) : Sheet(shell, 580, 660)
 
     private async void Export(bool json) => await Files(async () =>
     {
-        if (await Destination(json ? "CodeTime.json" : "CodeTime.csv", json ? "json" : "csv") is not { } path) return;
+        if (await Destination(json ? "Secunda.json" : "Secunda.csv", json ? "json" : "csv") is not { } path) return;
         var temp = path + ".new";
         await File.WriteAllBytesAsync(temp, json ? Archive.Json(Model.Sessions) : Archive.Csv(Model.Sessions));
         File.Move(temp, path, true);
@@ -156,13 +156,13 @@ public sealed class SettingsSheet(Shell shell) : Sheet(shell, 580, 660)
 
     private async void Transfer() => await Files(async () =>
     {
-        if (await Destination($"CodeTime-{Archive.Stamp(DateTime.Now)}.sqlite", "sqlite") is { } path) Model.Transfer(path);
+        if (await Destination($"Secunda-{Archive.Stamp(DateTime.Now)}.sqlite", "sqlite") is { } path) Model.Transfer(path);
     });
 
     private async void ChooseFolder() => await Files(async () =>
     {
         var folders = await StorageProvider.OpenFolderPickerAsync(new());
-        if (folders.FirstOrDefault()?.TryGetLocalPath() is { } path) Model.Preferences = Model.Preferences with { Folder = System.IO.Path.Combine(path, "CodeTime Backups") };
+        if (folders.FirstOrDefault()?.TryGetLocalPath() is { } path) Model.Preferences = Model.Preferences with { Folder = System.IO.Path.Combine(path, "Secunda Backups") };
     });
 
     private async void Restore() => await Files(async () =>
@@ -239,7 +239,7 @@ public sealed class UpdateCheck : UserControl
             try
             {
                 using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(12) };
-                client.DefaultRequestHeaders.UserAgent.ParseAdd("CodeTime");
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("Secunda");
                 using var response = await client.GetAsync(Links.Release);
                 shell.Model.Settings.Set("hasPublicRelease", response.IsSuccessStatusCode);
                 if (response.StatusCode == System.Net.HttpStatusCode.NotFound) { result.Children.Add(Ui.Text(lang["Публичных релизов пока нет"], color: p.Sub)); return; }
@@ -249,7 +249,7 @@ public sealed class UpdateCheck : UserControl
                 if (!Clock.Newer(tag, Links.Version)) { result.Children.Add(Ui.Text(lang["Установлена последняя версия"], color: p.Sub)); return; }
                 var notes = json.RootElement.TryGetProperty("body", out var body) ? body.GetString() ?? "" : "";
                 result.Children.Add(Ui.Text(lang["Доступно обновление"], color: p.Sub));
-                result.Children.Add(Ui.Link(p, "CodeTime " + tag, () => shell.OpenLink(Links.Repository + "/releases/latest"), Glyph.Out).With(b => b.HorizontalAlignment = HorizontalAlignment.Left));
+                result.Children.Add(Ui.Link(p, "Secunda " + tag, () => shell.OpenLink(Links.Repository + "/releases/latest"), Glyph.Out).With(b => b.HorizontalAlignment = HorizontalAlignment.Left));
                 result.Children.Add(new ScrollViewer { MaxHeight = 90, Content = new SelectableTextBlock { Text = notes.Length > 5000 ? notes[..5000] : notes, TextWrapping = TextWrapping.Wrap, FontSize = 12 } });
             }
             catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException or KeyNotFoundException or InvalidOperationException) { result.Children.Add(Ui.Text(lang["Не удалось проверить обновления"], color: p.Sub)); }
@@ -270,11 +270,11 @@ public sealed class AboutSheet(Shell shell) : Sheet(shell, 460)
         var released = Model.Settings.Get("hasPublicRelease", false);
         Button Contact(string title, string icon, string handle, string url) => Ui.Bare(Ui.Spread(8, Ui.Row(9, new Glyph(icon, 17), Ui.Text(title)), Ui.Text(handle), new Glyph(Glyph.Out, 12)), () => Shell.OpenLink(url), $"{title} {handle}").With(b => b.Foreground = P.Accent);
         return Ui.Column(13, Heading("О разработчике"),
-            new Image { Source = Shell.Logo, Width = 68, Height = 68 }, Center(Ui.Text("CodeTime", 24, FontWeight.Bold)), Center(Ui.Text($"{L["Версия"]} {Links.Version}", color: P.Sub)),
+            new Image { Source = Shell.Logo, Width = 68, Height = 68 }, Center(Ui.Text("Secunda", 24, FontWeight.Bold)), Center(Ui.Text($"{L["Версия"]} {Links.Version}", color: P.Sub)),
             Ui.Section(P, null, Ui.Spread(8, Ui.Row(9, new Glyph(Glyph.Person, 17), Ui.Text(L["Разработчик"])), Ui.Text("Aider Dremzhy")),
                 Contact("GitHub", Glyph.Code, "@adremzhy", Links.GitHub), Contact("LinkedIn", Glyph.Person, "Aider Dremzhy", Links.LinkedIn), Contact("Telegram", Glyph.Send, "@buildtestdeploy", Links.Telegram),
                 Contact(L["Сообщить об ошибке"], Glyph.Bug, released ? "GitHub" : "Telegram", released ? Links.Repository + "/issues/new/choose" : Links.Telegram),
-                released ? Contact(L["Проект на GitHub"], Glyph.Folder, "CodeTime", Links.Repository) : null),
+                released ? Contact(L["Проект на GitHub"], Glyph.Folder, "Secunda", Links.Repository) : null),
             new UpdateCheck(Shell) { HorizontalAlignment = HorizontalAlignment.Center }, Shell.SupportButton().With(b => b.HorizontalAlignment = HorizontalAlignment.Center));
     }
 }

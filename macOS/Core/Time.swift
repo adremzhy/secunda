@@ -126,7 +126,7 @@ enum Clock {
     }
 
     static func date(_ d: Date, _ format: String, language: AppLanguage = .ru) -> String {
-        let key = "CodeTime.format." + language.rawValue + "." + format
+        let key = "Secunda.format." + language.rawValue + "." + format
         let cache = Thread.current.threadDictionary
         if let f = cache[key] as? DateFormatter { return f.string(from:d) }
         let f = DateFormatter()

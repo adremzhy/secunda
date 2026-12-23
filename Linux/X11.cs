@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using Avalonia.Threading;
 
-namespace CodeTime;
+namespace Secunda;
 
 /// A connection of its own, so that nothing here disturbs the windows.
 /// XCB reports a taken shortcut as a result. Xlib would need a global error handler.

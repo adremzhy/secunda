@@ -1,4 +1,4 @@
-namespace CodeTime;
+namespace Secunda;
 
 public enum ReportPeriod { All, Week, Month, HalfYear, Year, Custom }
 

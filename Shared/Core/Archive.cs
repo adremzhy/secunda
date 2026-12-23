@@ -3,7 +3,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace CodeTime;
+namespace Secunda;
 
 public sealed record BackupCopy(string Path, int Count, Instant Date);
 
@@ -63,7 +63,7 @@ public static partial class Archive
         // Keep the most recent validated state for each day and month.
         foreach (var (format, count, pattern) in new[] { ("yyyy-MM-dd", 30, Daily()), ("yyyy-MM", 12, Monthly()) })
         {
-            var name = $"CodeTime-{Lang.En.Date(date, format)}.sqlite";
+            var name = $"Secunda-{Lang.En.Date(date, format)}.sqlite";
             var temp = Path.Combine(folder, $".{Guid.NewGuid()}.sqlite");
             try
             {
@@ -76,8 +76,8 @@ public static partial class Archive
         }
     }
 
-    [GeneratedRegex(@"^CodeTime-[0-9]{4}-[0-9]{2}-[0-9]{2}\.sqlite$")] private static partial Regex Daily();
-    [GeneratedRegex(@"^CodeTime-[0-9]{4}-[0-9]{2}\.sqlite$")] private static partial Regex Monthly();
+    [GeneratedRegex(@"^Secunda-[0-9]{4}-[0-9]{2}-[0-9]{2}\.sqlite$")] private static partial Regex Daily();
+    [GeneratedRegex(@"^Secunda-[0-9]{4}-[0-9]{2}\.sqlite$")] private static partial Regex Monthly();
 
     private static string Iso(Instant t) => Lang.En.Date(t.Utc, "yyyy-MM-dd'T'HH:mm:ss'Z'");
 

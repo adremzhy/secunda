@@ -2,12 +2,12 @@ using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using CodeTime;
+using Secunda;
 
 // Mirrors macOS/Tests/Check.swift. Arguments: an optional history file to migrate, or
 // "--dump <history> <zone> <now>" to print every total for a comparison with the macOS code.
 if (args is ["--dump", var file, var zoneName, var moment]) { Dump.Print(file, zoneName, double.Parse(moment)); return 0; }
-var root = Path.Combine(Path.GetTempPath(), "CodeTimeTest-" + Guid.NewGuid());
+var root = Path.Combine(Path.GetTempPath(), "SecundaTest-" + Guid.NewGuid());
 try
 {
     var check = new Check(root);
@@ -157,7 +157,7 @@ sealed class Check(string root)
         Verify(Fails(() => reopened.Restore(bad)) && reopened.Sessions.SequenceEqual(rows), "an invalid copy leaves the history alone");
         for (var i = 0; i < 40; i++) Archive.Update(reopened.Database, folder, DateTime.Now.AddDays(-i * 32));
         var names = Directory.GetFiles(folder).Select(f => Path.GetFileName(f)).ToArray();
-        Verify(names.Count(n => n.StartsWith("CodeTime-")) == 42 && names.Any(n => n.StartsWith("Manual-")) && names.All(n => n[0] != '.'), "retention 30 + 12 and manual");
+        Verify(names.Count(n => n.StartsWith("Secunda-")) == 42 && names.Any(n => n.StartsWith("Manual-")) && names.All(n => n[0] != '.'), "retention 30 + 12 and manual");
         using (var clean = Open(New("reinstall")))
         {
             clean.Restore(latest);
@@ -165,7 +165,7 @@ sealed class Check(string root)
         }
         var broken = New("broken");
         Directory.CreateDirectory(broken);
-        File.WriteAllText(Path.Combine(broken, "CodeTime.sqlite"), "corrupt");
+        File.WriteAllText(Path.Combine(broken, "Secunda.sqlite"), "corrupt");
         using var damaged = Open(broken);
         Verify(damaged.Warning is not null && damaged.Sessions.Count == 0, "a damaged database is reported");
         damaged.Restore(latest);
@@ -194,13 +194,13 @@ sealed class Check(string root)
             var bars = spanning.Bars(period);
             Verify(bars.Length == count && bars[^1].Seconds == 3600 && bars[^2].Seconds == 1800 && bars.Sum(b => b.Seconds) == 5400, $"split, total and bucket count {period}");
         }
-        var leap = new CodeTime.Span(true, january, spanning);
+        var leap = new Secunda.Span(true, january, spanning);
         Verify(leap.Days.Length == 366 && leap.Active == 1 && leap.Total == 3600, "leap year");
-        var feb = new CodeTime.Span(false, new(2024, 2, 15), spanning);
+        var feb = new Secunda.Span(false, new(2024, 2, 15), spanning);
         Verify(feb.Days.Length == 29 && feb.Offset == 3, "Monday-based February grid");
-        var jan = new CodeTime.Span(false, january, spanning);
+        var jan = new Secunda.Span(false, january, spanning);
         Verify(jan.Adjacent(-1, spanning) == previous && jan.Adjacent(1, spanning) is null && leap.Adjacent(1, spanning) is null, "calendar pages back across January, never into the future");
-        var old = new CodeTime.Span(true, previous, spanning);
+        var old = new Secunda.Span(true, previous, spanning);
         Verify(old.Adjacent(1, spanning) == january && leap.Adjacent(-1, spanning) == old.First && old.Total == 1800, "calendar year navigation");
         var december = spanning.Bars(SummaryPeriod.Month, previous);
         Verify(december.Length == 31 && december[0].Day == previous && december[^1].Seconds == 1800, "a selected month excludes time after midnight");

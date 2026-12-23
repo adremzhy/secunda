@@ -1,4 +1,4 @@
-namespace CodeTime;
+namespace Secunda;
 
 public enum CalendarMode { Month, Three, Year }
 

@@ -6,7 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 
-namespace CodeTime;
+namespace Secunda;
 
 /// The small panel on the desktop, 404 × 188 like the macOS one.
 public sealed class PanelWindow : Window
@@ -19,7 +19,7 @@ public sealed class PanelWindow : Window
     public PanelWindow(Shell shell)
     {
         this.shell = shell;
-        Title = "CodeTime";
+        Title = "Secunda";
         (Width, Height) = (404, 188);
         WindowDecorations = WindowDecorations.None;
         CanResize = ShowInTaskbar = ShowActivated = false;
@@ -92,7 +92,7 @@ public sealed class PanelWindow : Window
         Content = new Border
         {
             Background = p.Surface, CornerRadius = new(round ? 22 : 0), BorderThickness = new(1), BorderBrush = p.Line, Padding = new(19, 7), Child = Ui.Rows("20,43,9,36,*,20", 0,
-                Ui.Line(7, new Glyph(Glyph.Code, 16).With(i => TextElement.SetForeground(i, p.Accent)), Ui.Text(lang["Сегодня"], 15, FontWeight.SemiBold), Ui.Dot(live ? p.Accent : p.Sub, 6),
+                Ui.Line(7, new Glyph(Glyph.Mark, 17, weight: 3.1).With(i => TextElement.SetForeground(i, p.Accent)), Ui.Text(lang["Сегодня"], 15, FontWeight.SemiBold), Ui.Dot(live ? p.Accent : p.Sub, 6),
                     Ui.Text(lang[live ? "Идёт" : model.Paused ? "Автопауза" : "Пауза"], 12, color: p.Sub), new Gap(), model.Preferences.Streak && h.Streak > 0 ? Ui.Fit(Ui.Text(lang.Streak(h.Streak), 13, FontWeight.SemiBold, p.Sub), HorizontalAlignment.Right) : null),
                 Ui.Spread(10, Ui.Fit(clock), Ui.Timer(p, lang, live, model.Recovery is null, play => { if (play) model.Start(); else model.Stop(); }, true).With(t => t.Width = 180)),
                 Ui.Rule(p).With(r => r.VerticalAlignment = VerticalAlignment.Center), week, dots,

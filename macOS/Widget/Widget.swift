@@ -14,7 +14,7 @@ struct Provider: TimelineProvider {
     }
     static func load() -> Snapshot? {
         guard let user = getpwuid(getuid()) else { return nil }
-        let url = URL(fileURLWithPath:String(cString:user.pointee.pw_dir)).appendingPathComponent("Library/Application Support/CodeTime/Widget/display.json")
+        let url = URL(fileURLWithPath:String(cString:user.pointee.pw_dir)).appendingPathComponent("Library/Application Support/Secunda/Widget/display.json")
         guard let data = try? Data(contentsOf:url), let snapshot = try? JSONDecoder().decode(Snapshot.self,from:data) else { return nil }
         return snapshot
     }
@@ -46,15 +46,15 @@ struct WidgetFace: View {
             else { Face(snapshot:entry.snapshot,now:entry.date) }
         }
             .containerBackground(for:.widget) { Palette(scheme,theme:entry.snapshot.theme ?? .system).surface }
-            .widgetURL(URL(string:"codetime-local://show"))
+            .widgetURL(URL(string:"secunda-local://show"))
     }
 }
 
 @main
-struct CodeTimeWidget: Widget {
+struct SecundaWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind:"CodeTimeWidget",provider:Provider()) { WidgetFace(entry:$0) }
-            .configurationDisplayName("CodeTime")
+        StaticConfiguration(kind:"SecundaWidget",provider:Provider()) { WidgetFace(entry:$0) }
+            .configurationDisplayName("Secunda")
             .description("Таймер, график активности и последние сессии.")
             .supportedFamilies([.systemSmall,.systemMedium,.systemLarge,.systemExtraLarge])
             .contentMarginsDisabled()

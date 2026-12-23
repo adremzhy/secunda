@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <AssemblyName>CodeTime.Core</AssemblyName>
+    <AssemblyName>Secunda.Core</AssemblyName>
     <IsTrimmable>true</IsTrimmable>
   </PropertyGroup>
   <ItemGroup>

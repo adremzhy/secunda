@@ -4,8 +4,8 @@ enum PublicLinks {
     static let github = URL(string:"https://github.com/adremzhy")!
     static let linkedin = URL(string:"https://www.linkedin.com/in/aider-dremzhy-7403a1239")!
     static let telegram = URL(string:"https://t.me/buildtestdeploy")!
-    static let repository = github.appendingPathComponent("CodeTime")
-    static let release = URL(string:"https://api.github.com/repos/adremzhy/CodeTime/releases/latest")!
+    static let repository = github.appendingPathComponent("Secunda")
+    static let release = URL(string:"https://api.github.com/repos/adremzhy/Secunda/releases/latest")!
     static let version = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "0"
     // Payment happens on this page in the browser, the app handles no card data.
     static let support = URL(string:"https://ko-fi.com/adremzhy")!
@@ -35,7 +35,7 @@ struct UpdateCheck: View {
             }.disabled(checking)
             if !status.isEmpty { Text(language(status)).font(.callout).foregroundStyle(.secondary) }
             if !newer.isEmpty {
-                Link("CodeTime "+newer,destination:PublicLinks.repository.appendingPathComponent("releases/latest"))
+                Link("Secunda "+newer,destination:PublicLinks.repository.appendingPathComponent("releases/latest"))
                 ScrollView { Text(verbatim:notes).textSelection(.enabled) }.frame(maxHeight:90)
             }
         }
@@ -76,7 +76,7 @@ struct AboutView: View {
                 Button(lang("Готово")) { dismiss() }.keyboardShortcut(.defaultAction)
             }
             Image(nsImage:NSApp.applicationIconImage).resizable().frame(width:66,height:66)
-            Text("CodeTime").font(.title.bold())
+            Text("Secunda").font(.title.bold())
             Text(lang("Версия")+" "+PublicLinks.version).foregroundStyle(.secondary)
             VStack(spacing:12) {
                 HStack { Label(lang("Разработчик"),systemImage:"person"); Spacer(); Text("Aider Dremzhy") }
@@ -87,7 +87,7 @@ struct AboutView: View {
                 Divider()
                 contact(lang("Сообщить об ошибке"),"ladybug",hasRelease ? "GitHub" : "Telegram",
                         hasRelease ? PublicLinks.repository.appendingPathComponent("issues/new/choose") : PublicLinks.telegram)
-                if hasRelease { contact(lang("Проект на GitHub"),"folder","CodeTime",PublicLinks.repository) }
+                if hasRelease { contact(lang("Проект на GitHub"),"folder","Secunda",PublicLinks.repository) }
             }.padding(16).background(.quaternary.opacity(0.55),in:RoundedRectangle(cornerRadius:14))
             UpdateCheck(language:lang)
             SupportView(language:lang)

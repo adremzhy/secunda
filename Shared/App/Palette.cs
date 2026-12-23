@@ -1,7 +1,7 @@
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 
-namespace CodeTime;
+namespace Secunda;
 
 /// The colors of the macOS app.
 public sealed record Palette(bool Light, bool Olive)

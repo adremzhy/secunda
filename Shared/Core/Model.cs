@@ -1,4 +1,4 @@
-namespace CodeTime;
+namespace Secunda;
 
 /// What the timer needs to know about the system it runs on.
 public interface ISystem
@@ -42,7 +42,7 @@ public sealed class Model : IDisposable
     private bool saving;
 
     public Settings Settings { get; }
-    public string Database => Path.Combine(directory, "CodeTime.sqlite");
+    public string Database => Path.Combine(directory, "Secunda.sqlite");
     public List<SessionTag> Tags { get; private set; } = [];
     public List<Session> Sessions { get; private set; } = [];
     public Session? Recovery { get; private set; }

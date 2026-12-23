@@ -42,7 +42,7 @@ struct BackupState {
 
 // Copies run one at a time away from the main thread.
 final class BackupQueue: Sendable {
-    private let queue = DispatchQueue(label:"local.codetime.backups",qos:.utility)
+    private let queue = DispatchQueue(label:"local.secunda.backups",qos:.utility)
 
     func save(_ source: URL, root: URL, machine: Machine, manual: Bool, done: @escaping @Sendable (String?) -> Void) {
         queue.async {
@@ -51,7 +51,7 @@ final class BackupQueue: Sendable {
                 try Archive.update(source:source,folder:folder)
                 if manual {
                     let name = "Manual-\(Clock.date(Date(),"yyyyMMdd-HHmmss")).sqlite"
-                    try Store(source,readOnly:true).copy(to:folder.appendingPathComponent(name))
+                    try Store(source,readOnly:true,live:true).copy(to:folder.appendingPathComponent(name))
                 }
                 done(nil)
             } catch { done(error.localizedDescription) }

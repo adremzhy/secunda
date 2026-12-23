@@ -10,7 +10,7 @@ struct Check {
     }
     static func main() throws {
         setvbuf(stdout,nil,_IOLBF,0)
-        let path = URL.temporaryDirectory.appendingPathComponent("CodeTimeTest-"+UUID().uuidString)
+        let path = URL.temporaryDirectory.appendingPathComponent("SecundaTest-"+UUID().uuidString)
         defer { try? FileManager.default.removeItem(at:path) }
         let m = Model(testDirectory:path)
         let decoder = JSONDecoder()
@@ -231,13 +231,13 @@ struct Check {
             try Archive.update(source:reopened.database,folder:folder,now:Clock.shift(day,by:-i*32))
         }
         let copies = try FileManager.default.contentsOfDirectory(atPath:folder.path)
-        try verify(copies.filter{$0.hasPrefix("CodeTime-")}.count==42 && copies.contains(where:{$0.hasPrefix("Manual-")}),"retention 30 + 12 and manual")
+        try verify(copies.filter{$0.hasPrefix("Secunda-")}.count==42 && copies.contains(where:{$0.hasPrefix("Manual-")}),"retention 30 + 12 and manual")
         let clean = Model(testDirectory:path.appendingPathComponent("reinstall-"+UUID().uuidString))
         try clean.restore(latest)
         try verify(clean.sessions==rows,"restore in fresh install")
         let broken = path.appendingPathComponent("broken-"+UUID().uuidString)
         try FileManager.default.createDirectory(at:broken,withIntermediateDirectories:true)
-        try Data("corrupt".utf8).write(to:broken.appendingPathComponent("CodeTime.sqlite"))
+        try Data("corrupt".utf8).write(to:broken.appendingPathComponent("Secunda.sqlite"))
         let damaged = Model(testDirectory:broken)
         try damaged.restore(latest)
         try verify(damaged.sessions==rows,"recover damaged database")
@@ -562,15 +562,6 @@ struct Check {
         try verify(read.minutes == 40 && read.theme == .olive && read.options.goal && read.options.minutes == 90 &&
                    read.options.mode == .none && read.menu && read.streak && read.hotKey == HotKey(),"settings survive missing and unknown values")
         try verify(HotKey().label == "⌃⌥⌘T","shortcut label")
-        let suite = path.appendingPathComponent("legacy-"+UUID().uuidString).path
-        let defaults = UserDefaults(suiteName:suite)!
-        defer { defaults.removePersistentDomain(forName:suite) }
-        let old: [String:Any] = ["settings":Data("{}".utf8),"language":"es","sidebarWidth":320.0,"NSWindow Frame CodeTimeWindow":"1 2","NSOther":1]
-        try verify(!LegacySettings.adopt([:],into:defaults) && LegacySettings.adopt(old,into:defaults) &&
-                   defaults.string(forKey:"language") == "es" && defaults.double(forKey:"sidebarWidth") == 320 &&
-                   defaults.string(forKey:"NSWindow Frame CodeTimeWindow") == "1 2" && defaults.object(forKey:"NSOther") == nil,"settings follow the new identifier")
-        defaults.set("ru",forKey:"language")
-        try verify(!LegacySettings.adopt(old,into:defaults) && defaults.string(forKey:"language") == "ru","settings are copied once")
     }
 
     static func checkBackups(_ path: URL) throws {

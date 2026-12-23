@@ -31,7 +31,7 @@ struct PreferencesView: View {
                     Toggle(model.language("Запускать при входе в macOS"),isOn:Binding(get:{ model.login },set:{ model.loginChange($0) }))
                     Toggle(model.language("Показывать таймер в строке меню"),isOn:$model.preferences.menu)
                     Toggle(model.language("Дополнительная панель на рабочем столе"),isOn:$model.preferences.desktop)
-                        .help(model.language("Отдельная панель CodeTime. Системный виджет добавляется из галереи macOS."))
+                        .help(model.language("Отдельная панель Secunda. Системный виджет добавляется из галереи macOS."))
                     Toggle(model.language("Показывать серию дней"),isOn:$model.preferences.streak)
                     Toggle(model.language("Старт и стоп с клавиатуры в любой программе"),isOn:$model.preferences.hotKeyEnabled)
                     if model.preferences.hotKeyEnabled {

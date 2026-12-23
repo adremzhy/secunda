@@ -3,16 +3,16 @@
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
 <key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
-<key>CFBundleDisplayName</key><string>CodeTime</string>
+<key>CFBundleDisplayName</key><string>Secunda</string>
 <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 <key>CFBundleDevelopmentRegion</key><string>ru</string>
-<key>CFBundleShortVersionString</key><string>1.7.1</string>
-<key>CFBundleVersion</key><string>17</string>
+<key>CFBundleShortVersionString</key><string>2.0</string>
+<key>CFBundleVersion</key><string>18</string>
 <key>LSMinimumSystemVersion</key><string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
 <key>NSHumanReadableCopyright</key><string>© 2026 Aider Dremzhy. MIT License.</string>
-<key>CFBundleIconFile</key><string>CodeTime</string>
+<key>CFBundleIconFile</key><string>Secunda</string>
 <key>NSPrincipalClass</key><string>NSApplication</string>
-<key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>io.github.adremzhy.CodeTime</string><key>CFBundleURLSchemes</key><array><string>codetime-local</string></array></dict></array>
+<key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>io.github.adremzhy.Secunda</string><key>CFBundleURLSchemes</key><array><string>secunda-local</string></array></dict></array>
 </dict></plist>
